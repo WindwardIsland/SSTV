@@ -1,19 +1,24 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/B2vtqcJe)
-# PROJECT NAME HERE (CHANGE THIS!!!!!)
+# SSTV encoder and decoder
  
-### GROUP NAME HERE (CHANGE THIS!!!!!)
+### CZWCMGSSTV
 
-Group Members Here (CHANGE THIS!!!!!)
+Clayton Zhu, William Chen, Matthew Gultom
        
 ### Project Description:
 
-Explain what is this project. (CHANGE THIS!!!!!)
+Implementing working Slow Scan Television (SSTV) encoders and decoders. 
   
 ### Instructions:
 
-How does the user install/compile/run the program. (CHANGE THIS!!!!!)
-How does the user interact with this program? (CHANGE THIS!!!!!)
+To Run:  
+
+1. Run Encode a .wav file
+2. Run Decode the encoded audio file
+3. Compare decoded results to online decoder(optional)
+
 
 ### Resources/ References:
 
-list here(CHANGE THIS!!!!!)
+[Online Decoder](https://sstv-decoder.mathieurenaud.fr/)
+[SSTV comprehensive guide](https://www.scribd.com/document/517522536/Sstv-Handbook )
