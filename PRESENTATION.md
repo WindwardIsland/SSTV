@@ -1,2 +1,22 @@
 This should contain all the information you would present.
 Treat this like a slide-deck, with extra information.
+
+Used for planning for now:   
+
+# Technical Details:  
+
+## A description of your technical design. This should include:                                                                
+- How you will be using the topics covered in class in the project.                                                            - How you are breaking down the project and who is responsible for which parts.          
+
+
+
+# Intended pacing:                                                                                                                                                                                                              A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)                    
+
+# War Plans:
+1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
+2. If cannot find info, do {3, 4, 5}:  
+3. Listen to encoded audio
+4. Link sound to data:
+  - Identify different parts: repeated towards front is the leader tone, part after is the parity bit
+  - View the data by doing `xxd -b <file>`
+5. 
