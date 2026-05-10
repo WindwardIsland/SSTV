@@ -2,19 +2,17 @@
 
 ## Group Members:
 
-names here.(CHANGE THIS!!!!!)
+Clayton Zhu, William Chen, Matthew Gultom
        
 # Intentions:
 
-A statement of the problem you are solving and/or a high level description of the project. (CHANGE THIS!!!!!)
+Encode an image into an audio file, decoding from an audio file into an image
     
 # Intended usage:
 
-A description as to how the project will be used (describe the user interface). (CHANGE THIS!!!!!)
+Run a processing sketch from the command line specifiying inputs and outputs with flags. When decoding, use `--output=` to display image
   
 # Technical Details:
-
-(CHANGE THIS!!!!!)
 
 A description of your technical design. This should include: 
    
