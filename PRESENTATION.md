@@ -13,10 +13,11 @@ Used for planning for now:
 # Intended pacing:                                                                                                                                                                                                              A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)                    
 
 # War Plans:  
-Audio -> Encoder -> cut out first 44 bytes
+Audio -> Encoder -> cut out first 44 bytes -> 
 
 - [wav header is 44 bytes](https://en.wikipedia.org/wiki/WAV)
 - [2 bytes * (frequency # per second) * seconds in clip](https://en.wikipedia.org/wiki/Digital_audio)
+-  --> For decoding, since Leader tone is 1900 Hz, cut out first 3800 bytes?
 
 1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
 2. If cannot find info, do {3, 4, 5}:  
