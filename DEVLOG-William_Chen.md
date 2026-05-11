@@ -8,3 +8,4 @@ This document must be updated daily every time you finish a work session.
 Started work, added devlogs, and explored the processing documentation.
 
 ### 2026-05-10
+Read the processing documentation a little bit more, and added to the planning document.

@@ -27,3 +27,9 @@ Audio -> Encoder -> cut out first 44 bytes -> Add initial leader tones(necessary
   - Identify different parts: repeated towards front is the leader tone, part after is the parity bit
   - View the data by doing `xxd -b <file>`
 5. 
+
+For encoding/decoding, we could use the [Processing Audio Library] (https://processing.org/reference/libraries/sound/index.html) (though this might pose some issues, but preliminary looks aren't too bad)
+- Making the audio can be through the [SinOsc] (https://processing.org/reference/libraries/sound/SinOsc.html) with constantly changed frequencies (though changing the frequency continuously might be a issue). It probably can also make leader tones.
+- Finding the frequency of encoded audio should go through [PitchDetector] (https://processing.org/reference/libraries/sound/PitchDetector.html) but this requires splitting the audio at specific intervals so this might be tricky. 
+
+Main issue is, how does one save files produced by this? Maybe through changing output devices? idk
