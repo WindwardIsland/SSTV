@@ -33,3 +33,17 @@ For encoding/decoding, we could use the [Processing Audio Library] (https://proc
 - Finding the frequency of encoded audio should go through [PitchDetector] (https://processing.org/reference/libraries/sound/PitchDetector.html) but this requires splitting the audio at specific intervals so this might be tricky. 
 
 Main issue is, how does one save files produced by this? Maybe through changing output devices? idk
+
+**UPDATE**: Using the `outputDevice()` method as part of the Processing Sound library and the Java Sound API (which includes the `AudioSystem` and `TargetDataLine` classes), we can do the following:
+- Use `AudioSystem.getLine()` with a `DataLine.Info` object configured for your specific sound card
+- Wrap the line in an `AudioInputStream` and use `AudioSystem.write()` to save the incoming bytes into a .wav file
+- Basically, we output the device to a sound card on Linux, the Processing program takes the sound card as audio input, and then that can output the audio to a .wav file
+
+Relevant links:
+- https://docs.oracle.com/javase/tutorial/sound/capturing.html
+- https://docs.oracle.com/javase/tutorial/sound/accessing.html
+- https://forum.processing.org/two/discussion/4339/how-to-save-a-wav-file-using-audiosystem-and-audioinputstream-of-javasound.html
+
+We also gotta make sure the audio is being outputted to the correct sound card first, otherwise, we're not able to input the audio
+
+This is just for writing audio to a file
