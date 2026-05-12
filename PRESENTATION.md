@@ -19,10 +19,7 @@ Image -> Encoder
 -> cut out first header bytes? -> Add initial leader tones -> Resize image according to encoding mode (add to bytes to audio) 
 -> each grayscale pixel gets mapped to an audio frequency (black ~1500 Hz, white -> ~2300 Hz, everything else lands in between proportionally) 
 -> calculate discrete sound units (samples) as sin wave: sample = amplitude * sin(2pi * freq * (sample_index/sample_rate))  
-
-Audio -> Decoder -> cut out first 44 bytes -> Identify mode by vis (add to bytes to audio -> Combine(?) audio freuqency and pixel frequency at that point
->>>>>>> 489df45c88289cc0f55b3af0c1fc96d08a32e421
-
+	- [sample (int) -> 16 bit](https://stanford.edu/class/cs101/analog-digital-2.html)
 - [wav header is 44 bytes](https://en.wikipedia.org/wiki/WAV)
 - [2 bytes * (frequency # per second) * seconds in clip](https://en.wikipedia.org/wiki/Digital_audio)
   -  --> For decoding, since Leader tone is 1900 Hz, cut out first 3800 bytes?
