@@ -8,8 +8,14 @@ This document must be updated daily every time you finish a work session.
 
 Planning how to get frequencies, readme
 
-### 2064-05-10 - Research/Technical Planning  
+### 2026-05-10 - Research/Technical Planning  
 
 5 min: Upadted Proposal  
 
 45 min: Research digital audio data representation, reading wikipedia on wav and audio, planning technical details
+
+### 2026-05-11 - Technical Planning/Coding
+
+35 min: Considering Matthew's plan to convert freuqnecy into bytes, read through processing docu   
+
+25 min: Used different approach to convert frequency into bytes, provided foundation in code

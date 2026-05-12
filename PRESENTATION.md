@@ -13,11 +13,17 @@ Used for planning for now:
 # Intended pacing:                                                                                                                                                                                                              A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)                    
 
 # War Plans:  
-Audio -> Encoder -> cut out first 44 bytes -> Add initial leader tones(necessary for digital?) -> Resize image according to encoding mode (add to bytes to audio) ->  each grayscale pixel gets mapped to an audio frequency (black -> ~1500 Hz, white -> ~2300 Hz, everything else lands in between proportionally) -> Combine(?) audio freuqency and pixel frequency at that point
+## Encoding:  
 
+Image -> Encoder 
+-> cut out first header bytes? -> Add initial leader tones -> Resize image according to encoding mode (add to bytes to audio) 
+-> each grayscale pixel gets mapped to an audio frequency (black ~1500 Hz, white -> ~2300 Hz, everything else lands in between proportionally) 
+-> calculate discrete sound units (samples) as sin wave: sample = amplitude * sin(2pi * freq * (sample_index/sample_rate))  
+	- [sample (int) -> 16 bit](https://stanford.edu/class/cs101/analog-digital-2.html)
 - [wav header is 44 bytes](https://en.wikipedia.org/wiki/WAV)
 - [2 bytes * (frequency # per second) * seconds in clip](https://en.wikipedia.org/wiki/Digital_audio)
   -  --> For decoding, since Leader tone is 1900 Hz, cut out first 3800 bytes?
+  -  --> Sample: Convert frequency and time per pixel into discrete unit
 - color mapping from comprehensive SSTV guide 
 
 1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
@@ -33,3 +39,17 @@ For encoding/decoding, we could use the [Processing Audio Library] (https://proc
 - Finding the frequency of encoded audio should go through [PitchDetector] (https://processing.org/reference/libraries/sound/PitchDetector.html) but this requires splitting the audio at specific intervals so this might be tricky. 
 
 Main issue is, how does one save files produced by this? Maybe through changing output devices? idk
+
+**UPDATE**: Using the `outputDevice()` method as part of the Processing Sound library and the Java Sound API (which includes the `AudioSystem` and `TargetDataLine` classes), we can do the following:
+- Use `AudioSystem.getLine()` with a `DataLine.Info` object configured for your specific sound card
+- Wrap the line in an `AudioInputStream` and use `AudioSystem.write()` to save the incoming bytes into a .wav file
+- Basically, we output the device to a sound card on Linux, the Processing program takes the sound card as audio input, and then that can output the audio to a .wav file
+
+Relevant links:
+- https://docs.oracle.com/javase/tutorial/sound/capturing.html
+- https://docs.oracle.com/javase/tutorial/sound/accessing.html
+- https://forum.processing.org/two/discussion/4339/how-to-save-a-wav-file-using-audiosystem-and-audioinputstream-of-javasound.html
+
+We also gotta make sure the audio is being outputted to the correct sound card first, otherwise, we're not able to input the audio
+
+This is just for writing audio to a file
