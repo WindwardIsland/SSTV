@@ -29,6 +29,11 @@ int grayscale_to_frequency(int gray){
 }
 
 int convert_frequency_to_sin(int frequency){
+  int[] sin_wave = new int[]; //determine how time on each pixel
+  short point;
+  for (int i = 0; i < sin_wave.length; i++){
+     point = (short)sin_wave[i];
+  }
   
-  
+  return point;
 }
