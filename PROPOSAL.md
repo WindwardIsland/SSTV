@@ -14,13 +14,8 @@ Run a processing sketch from the command line specifiying inputs and outputs wit
   
 # Technical Details:
 
-A description of your technical design. This should include: 
+We intend to encode and decode an image file from an audio file by using changes in frequency. As specified by the SSTV format, image data is taken, color values are extracted into  
    
-How you will be using the topics covered in class in the project.
-     
-How you are breaking down the project and who is responsible for which parts.
-  
-    
 # Intended pacing:
 
 A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)
