@@ -11,4 +11,4 @@ Started work, added devlogs, and explored the processing documentation.
 Read the processing documentation a little bit more, and added to the planning document.
 
 ### 2026-05-11
-Did more research about Processing sound library and tested its functions (as well as helping with resolving questions)
+Did more research about Processing sound library and tested its functions (as well as helping with resolving questions) Additionally set up preliminary Processing sketches and a test function in each to prove that the sound library is installed.
