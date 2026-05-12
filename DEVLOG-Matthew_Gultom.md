@@ -7,3 +7,7 @@ This document must be updated daily every time you finish a work session.
 ### 2026-05-11 - Processing/Java Audio
 - Did research through Wikipedia about SSTV
 - Did research about outputting audio to a file (.wav) using Processing/Java audio libraries
+
+### 2026-05-12 - More reading up on SSTV encoding
+- Decided on incorporating Martin M1 encoding mode for SSTV for simplicity (will do Scottie S1 later)
+- Looked into how headers and scanlines are incorporated in SSTV
