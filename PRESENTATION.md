@@ -13,11 +13,17 @@ Used for planning for now:
 # Intended pacing:                                                                                                                                                                                                              A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)                    
 
 # War Plans:  
-Audio -> Encoder -> cut out first 44 bytes -> Add initial leader tones(necessary for digital?) -> Resize image according to encoding mode (add to bytes to audio) ->  each grayscale pixel gets mapped to an audio frequency (black -> ~1500 Hz, white -> ~2300 Hz, everything else lands in between proportionally) -> Combine(?) audio freuqency and pixel frequency at that point
+## Encoding:  
+
+Image -> Encoder 
+-> cut out first header bytes? -> Add initial leader tones -> Resize image according to encoding mode (add to bytes to audio) 
+-> each grayscale pixel gets mapped to an audio frequency (black ~1500 Hz, white -> ~2300 Hz, everything else lands in between proportionally) 
+-> calculate discrete sound units (samples) as sin wave: sample = amplitude * sin(2pi * freq * (sample_index/sample_rate))  
 
 - [wav header is 44 bytes](https://en.wikipedia.org/wiki/WAV)
 - [2 bytes * (frequency # per second) * seconds in clip](https://en.wikipedia.org/wiki/Digital_audio)
   -  --> For decoding, since Leader tone is 1900 Hz, cut out first 3800 bytes?
+  -  --> Sample: Convert frequency and time per pixel into discrete unit
 - color mapping from comprehensive SSTV guide 
 
 1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
