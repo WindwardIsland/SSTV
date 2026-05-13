@@ -19,3 +19,9 @@ Planning how to get frequencies, readme
 35 min: Considering Matthew's plan to convert freuqnecy into bytes, read through processing docu   
 
 25 min: Used different approach to convert frequency into bytes, provided foundation in code
+
+### 2026-05-12 - Research/Coding
+
+30 min: Researching how amplitude and samples are related, searching whether sin wave can be cut abruptly
+
+20 min: Finished freq-> sin function, amp and sample rate are constants, loop through all samples in all pixels
