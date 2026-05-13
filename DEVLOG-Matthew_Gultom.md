@@ -11,3 +11,7 @@ This document must be updated daily every time you finish a work session.
 ### 2026-05-12 - More reading up on SSTV encoding
 - Decided on incorporating Martin M1 encoding mode for SSTV for simplicity (will do Scottie S1 later)
 - Looked into how headers and scanlines are incorporated in SSTV
+
+### 2026-05-13 - Updated proposal file
+- Updated proposal markdown file with more clarification on encoding (specifically outputting audio to a file)
+- Added more clarification to other things in proposal markdown file
