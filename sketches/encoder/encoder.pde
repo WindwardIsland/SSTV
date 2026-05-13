@@ -87,3 +87,18 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
     all_pixel_sin.add(sin_wave);
   }
 }
+  AudioFormat frmt = new AudioFormat(44100, 8, 1, true, true);
+  AudioInputStream ais = new AudioInputStream(
+    new ByteArrayInputStream(pcm_data), frmt, 
+    pcm_data.length / frmt.getFrameSize()
+  );
+
+  try {
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new 
+      File(sketchPath + "/test.wav")
+    );
+  } 
+  catch(Exception e) {
+    e.printStackTrace();
+  }
+}
