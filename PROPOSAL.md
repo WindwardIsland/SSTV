@@ -60,5 +60,5 @@ Regarding saving the frequencies:
 
 Timeline not updated yet, but here's what we're thinking:
 - Encoding: Clayton
-- Decoding: William/Matthew
-- Spectrogram: William/Matthew
+- Decoding: William
+- Spectrogram: Matthew
