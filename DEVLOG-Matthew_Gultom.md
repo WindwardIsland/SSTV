@@ -18,3 +18,5 @@ This document must be updated daily every time you finish a work session.
 - Cleaned up formatting of presentation file (currently for planning) for readability purposes
 - Researched audio sampling and how to accomplish it in Java/Processing using Java Sound API
 - Updated proposal markdown file with updated members' tasks
+- Updated proposal with clarification on sync pulses in SSTV
+- Updated presentation file with link to SSTV Wikipedia page for reference
