@@ -20,11 +20,17 @@ We intend to encode and decode an image file from an audio file by using changes
 
 ### SSTV's Parts:
 
-A SSTV transmission is composed of three things, a **header, VIS, and scanlines**.
+A SSTV transmission is composed of four things, a **header, VIS, scanlines, and sync pulses**.
 
 The *header* is simply two tones before the start of a message, composed of two 300 ms 1900 Hz tones separated by one 1200 Hz tone for 10 ms. 
 
-What follows is the *VIS*, which is composed of one 30 ms start bit at 1200 Hz, then continues with a binary representation of a number that corrisponds to a specific operating mode. This binary is little-endian (first bit = least signifgant), and has a parity bit.
+What follows is the *VIS*, which is composed of one 30 ms start bit at 1200 Hz, then continues with a binary representation of a number that corresponds to a specific operating mode\*\*. This binary is little-endian (first bit = least signifgant), and has a parity bit.
+
+\*\*There are many operating modes for SSTV, but the two most frequently used and common ones are *Martin M1* (primarily used in Europe) and *Scottie S1* (primarily used in the US). Although they share many similarities in encoding an image, Martin M1 is more suited for higher-quality images, while Scottie S1 is more suited for transmitting radio audio over long distances. Martin M1 also takes a bit longer to encode (a few seconds) than Scottie S1. Martin M1 uses the G-B-R pixel method of encoding, while Scottie S1 uses the R-B-G pixel method. Since we are not intending on sending audio between radio stations (obviously), we are going to incorporate the **Martin M1 operating mode**.
+
+Additionally, operating modes such as Martin M1 and Scottie S1 encode using RGB, meaning frequency (as determined by pixel brightness) is derived from each of the pixel channels' properties. Some modes encode using grayscale instead. Our prototype will encode using grayscale for simplicity, however, our final product will encode using RGB.
+
+*Sync pulses* are specific audio tones (1200 Hz) that either act as markers for when to start a new line of pixels, or contain the VIS. *Horizontal* sync lines are the former, while the *vertical* sync line at the beginning of the audio is the latter.
 
 What's more important is the data, which is represented in...
 
