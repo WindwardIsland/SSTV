@@ -14,4 +14,4 @@ Read the processing documentation a little bit more, and added to the planning d
 Did more research about Processing sound library and tested its functions (as well as helping with resolving questions) Additionally set up preliminary Processing sketches and a test function in each to prove that the sound library is installed.
 
 ### 2026-05-12
-Did some code organization (caused some issues) and updated the technical details a little bit more (will update later).
+Did some code organization (caused some issues) and wrote half of the technical details for the proposal (will write the other half tomorrow). Additionally did more investigation on how things can be saved.
