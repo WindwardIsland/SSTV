@@ -3,15 +3,17 @@
 ## Group Members:
 
 Clayton Zhu, William Chen, Matthew Gultom
-       
+
 # Intentions:
 
-Encode an image into an audio file, decoding from an audio file into an image
-    
+- Encode an image into an audio file
+- Decode from an audio file into an image
+- Create a spectrogram of an audio file to visualize the encoded image 
+
 # Intended usage:
 
-Run a processing sketch from the command line specifiying inputs and outputs with flags. When decoding, use `--output=` to display image
-  
+Run a processing sketch (using a makefile with `encode`, `decode`, and `spectrogram` targets) from the command line specifiying inputs and outputs with flags. When decoding, use `--output=` to specify the file name for the outputted image.
+ 
 # Technical Details:
 
 We intend to encode and decode an image file from an audio file by using changes in frequency. As specified by the SSTV format for encoding, image data is taken and processed, color values are extracted into frequencies, and those frequencies are saved in a file. More specifically:
@@ -36,7 +38,7 @@ These frequencies are put together back-to-back in series, with a *sync* afterwa
 
 ## How do we intend on implementing this?
 
-We intend on using the Processing Sound Library, which appears to have enough tools to make encoding/decoding possible.
+We intend on using the Processing Sound Library and the Java Sound API, which appear to have enough tools to make encoding/decoding possible.
 
 ### Encoding
 
@@ -45,7 +47,18 @@ For encoding, we will split the process into three steps. The first will be to t
 The first step should not be that difficult, as we have done similar things in class with color values. In fact, the pixels[] array of the image only is required to turn grayscale, and then it can be iterated over.
 
 The second and third steps is where it may get challenging. Using the Sin Oscillator, we can change the frequency with the freq() command, play(), time the stop() command with mills(). We then have to save the frequencies, which will be difficult.  
-   
+
+Regarding saving the frequencies:
+- It seems like we can save the bytes and write them to a file, however, this is currently in testing. An alternative method (which is a bit more complicated but is known to work) is the following below:
+    - Using the outputDevice() method as part of the Processing Sound library and the Java Sound API (which includes the AudioSystem and TargetDataLine classes), we can do the following:
+
+        - Use `AudioSystem.getLine()` with a `DataLine.Info` object configured for your specific sound card
+        - Wrap the line in an `AudioInputStream` and use `AudioSystem.write()` to save the incoming bytes into a .wav file
+        - Basically, we output the device to a sound card on Linux, the Processing program takes the sound card as audio input, and then that can output the audio to a .wav file
+
 # Intended pacing:
 
-A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)
+Timeline not updated yet, but here's what we're thinking:
+- Encoding: Clayton
+- Decoding: William/Matthew
+- Spectrogram: William/Matthew
