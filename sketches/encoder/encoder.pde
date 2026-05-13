@@ -11,8 +11,9 @@ void setup() {
   PImage img = loadImage("data/Rem_Wallpaper.jpg");
   
   int size = img.width * img.height;  //1866240 for this img
-  int[] pixel_to_frequency = new int[size];
-  convert_pixel_to_frequency(img, pixel_to_frequency);
+  int[] pixel_frequency = new int[size];
+  convert_pixel_to_frequency(img, pixel_frequency);
+  ArrayList<short[]> all_pixel_sin = convert_frequency_to_sin(pixel_frequency);
 }
 
 int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
@@ -35,6 +36,7 @@ int grayscale_to_frequency(int gray){
   return frequency;
 }
 
+/*
 int[] convert_frequency_to_sin(int frequency){
   double time_for_pixel = 0.0001; //
   int samples_per_second = 44100; //CD samples 44100 times per second
@@ -51,24 +53,26 @@ int[] convert_frequency_to_sin(int frequency){
   
   return sin_wave;
 }
+*/
 
-int[] convert_frequency_to_sin(int[] pixel_frequency){
-  double time_for_pixel = 0.0001; //
+ArrayList<short[]> convert_frequency_to_sin(int[] pixel_frequency){
+  double time_for_pixel = 0.0001; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
   
   int amplitude = 32000; //loudness, arbitrary number
   
+  ArrayList<short[]> all_pixel_sin = new ArrayList<>();
   
   for (int pixel_idx = 0; pixel_idx < pixel_frequency.length; pixel_idx++){ //loop for every pixel
-    int[] sin_wave = new int[samples_this_pixel]; 
+    short[] sin_wave = new short[samples_this_pixel]; 
     short sample;
     for (int sample_idx = 0; sample_idx < samples_this_pixel; sample_idx++){ //loop for every sample in pixel
        sample = (short)(amplitude * sin(2 * PI * pixel_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
        sin_wave[sample_idx] = sample;
     }
+    all_pixel_sin.add(sin_wave);
   }
   
-  //append each pixel's sin wave - arraylist?
-  //return that 
+  return all_pixel_sin;
 }
