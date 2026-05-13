@@ -15,3 +15,4 @@ This document must be updated daily every time you finish a work session.
 ### 2026-05-13 - Updated proposal file
 - Updated proposal markdown file with more clarification on encoding (specifically outputting audio to a file)
 - Added more clarification to other things in proposal markdown file
+- Cleaned up formatting of presentation file (currently for planning) for readability purposes
