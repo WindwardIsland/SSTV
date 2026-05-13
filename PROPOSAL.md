@@ -14,13 +14,38 @@ Run a processing sketch from the command line specifiying inputs and outputs wit
   
 # Technical Details:
 
-A description of your technical design. This should include: 
+We intend to encode and decode an image file from an audio file by using changes in frequency. As specified by the SSTV format for encoding, image data is taken and processed, color values are extracted into frequencies, and those frequencies are saved in a file. More specifically:
+
+### SSTV's Parts:
+
+A SSTV transmission is composed of three things, a **header, VIS, and scanlines**.
+
+The *header* is simply two tones before the start of a message, composed of two 300 ms 1900 Hz tones separated by one 1200 Hz tone for 10 ms. 
+
+What follows is the *VIS*, which is composed of one 30 ms start bit at 1200 Hz, then continues with a binary representation of a number that corrisponds to a specific operating mode. This binary is little-endian (first bit = least signifgant), and has a parity bit.
+
+What's more important is the data, which is represented in...
+
+### The Scanlines
+
+This is where the actual data of the image is stored. Every scanline starts with the *sync*, a 1200 Hz tone of 5 ms that establishes that a single row of pixels are being sent. Then, from left to right (conviently like Processing's image array), each pixel's color information (in our case, the grayscale color) is turned into a frequency between 1500 Hz and 2300 Hz. 
+
+More specifically, the frequency of the encoded pixel should be equal to 1500 + (color/max) * (2300-1500).
+
+These frequencies are put together back-to-back in series, with a *sync* afterwards to signal the new scanline.
+
+## How do we intend on implementing this?
+
+We intend on using the Processing Sound Library, which appears to have enough tools to make encoding/decoding possible.
+
+### Encoding
+
+For encoding, we will split the process into three steps. The first will be to take the individual color values of each of the pixels, the second will be to turn each of those color values into the correct frequency, and the third will be to save the combined frequencies into an audio file.
+
+The first step should not be that difficult, as we have done similar things in class with color values. In fact, the pixels[] array of the image only is required to turn grayscale, and then it can be iterated over.
+
+The second and third steps is where it may get challenging. Using the Sin Oscillator, we can change the frequency with the freq() command, play(), time the stop() command with mills(). We then have to save the frequencies, which will be difficult.  
    
-How you will be using the topics covered in class in the project.
-     
-How you are breaking down the project and who is responsible for which parts.
-  
-    
 # Intended pacing:
 
 A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)
