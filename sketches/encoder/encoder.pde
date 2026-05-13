@@ -1,12 +1,15 @@
+/*
 import processing.sound.*;
 
 void setup() {
   Sound.list();
 }
+*/
 import java.util.Arrays;
 
 void setup() {
   PImage img = loadImage("data/Rem_Wallpaper");
+  println(img.height * img.width);
   
   int size = img.width * img.height; 
   int[] frequency_pixel_list = new int[size];
@@ -34,10 +37,14 @@ int grayscale_to_frequency(int gray){
 }
 
 int convert_frequency_to_sin(int frequency){
-  int[] sin_wave = new int[]; //determine how time on each pixel
-  short point;
+  double time_for_pixel = 0.1; //
+  int samples_per_second = 44100; //CD samples 44100 times per second
+  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
+  
+  int[] sin_wave = new int[samples_this_pixel]; 
+  short sample;
   for (int i = 0; i < sin_wave.length; i++){
-     point = (short)sin_wave[i];
+     sample = (short)sin_wave[i];
   }
   
   return point;
