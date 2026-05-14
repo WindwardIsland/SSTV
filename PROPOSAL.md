@@ -67,8 +67,8 @@ Regarding saving the frequencies:
 Timeline not updated yet, but here's what we're thinking:
 - Encoding: Clayton/Matthew
     - Currently figuring this out, but here's how we're splitting up encoding:
-    - Header/VIS: Matthew(?)
-    - Converting from color to grayscale: Clayton(?)
-    - Sync pulses (horizontal/vertical): Clayton(?) (since he's already working on scanlines)
+    - Header/VIS: Matthew
+    - Converting from grayscale to color: Clayton
+    - Sync pulses (horizontal/vertical): Clayton
 - Decoding: William (+ Clayton/Matthew if decoding seems like a much larger task like encoding)
 - Spectrogram: Matthew
