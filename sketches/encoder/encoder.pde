@@ -18,7 +18,7 @@ void setup() {
 
 void add_header_frequency(ArrayList<short[]> all_pixel_sin){
   //purpose? necessary for non-analog?
-  double time_for_pixel = 0.0001; //seconds
+  double time_for_pixel = 0.001; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
   
@@ -89,7 +89,7 @@ void write_to_wav(byte[] pcm_data){
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   
   try {
-    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File("/test.wav"));
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File("test.wav"));
   } 
   catch(Exception e) {
     e.printStackTrace();
