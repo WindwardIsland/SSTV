@@ -20,3 +20,6 @@ This document must be updated daily every time you finish a work session.
 - Updated proposal markdown file with updated members' tasks
 - Updated proposal with clarification on sync pulses in SSTV
 - Updated presentation file with link to SSTV Wikipedia page for reference
+
+### 2026-05-14 - More updates to proposal file
+- Updated members' tasks in proposal
