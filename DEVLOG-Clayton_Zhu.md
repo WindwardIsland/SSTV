@@ -25,3 +25,9 @@ Planning how to get frequencies, readme
 30 min: Researching how amplitude and samples are related, searching whether sin wave can be cut abruptly
 
 20 min: Finished freq-> sin function, amp and sample rate are constants, loop through all samples in all pixels
+
+### 2026-05-13 - Research/Coding
+
+25 min: Researching how to write into wav file, looking at documentation for `AudioFormat`, `AudioInputStream`, `AudioSystem.write`  
+
+20 min: Converting short[]->byte[], and how to turn arraylist into 1 big array
