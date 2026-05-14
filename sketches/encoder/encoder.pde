@@ -1,10 +1,5 @@
-/*
-import processing.sound.*;
-
-void setup() {
-  Sound.list();
-}
-*/
+import javax.sound.sampled.*;
+import java.io.*;
 import java.util.Arrays;
 
 void setup() {
@@ -88,20 +83,14 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
   }
 }
 
-/*
-  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the 
-  AudioInputStream ais = new AudioInputStream(
-    new ByteArrayInputStream(pcm_data), frmt, 
-    pcm_data.length / frmt.getFrameSize()
-  );
-
+void write_to_wav(){
+  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
+  AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
+  
   try {
-    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new 
-      File(sketchPath + "/test.wav")
-    );
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File(sketchPath + "/test.wav"));
   } 
   catch(Exception e) {
     e.printStackTrace();
   }
 }
-*/
