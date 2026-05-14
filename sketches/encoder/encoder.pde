@@ -66,21 +66,22 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
 }
 
 byte[] get_bytes(ArrayList<short[]> all_pixel_sin){
-  byte[] bytes = new byte[all_pixel_sin.size() * 2]; //cannot be arraylist? since bytestream needs byte[]?
+  ArrayList<Byte> bytes = new ArrayList<Byte>(); 
   for (int i = 0; i < all_pixel_sin.size(); i++){
     for (int j = 0; j < all_pixel_sin.get(i).length; j++){
-      bytes[i * 2] = (byte)(all_pixel_sin.get(i)[j] >> 8); 
-      bytes[i * 2 + 1] = (byte)(all_pixel_sin.get(i)[j] & 0b11111111); 
+      bytes.add((byte)(all_pixel_sin.get(i)[j] >> 8));
+      bytes.add((byte)(all_pixel_sin.get(i)[j] & 0b11111111));
     }
   }
   
-  return bytes;
+  return bytes.toArray(); 
 }
 
 void write_to_wav(ArrayList<short[]> all_pixel_sin){
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
  
   byte[] pcm_data = new byte[all_pixel_sin.length * 2]; //get bytes converts short to bytes
+  
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   
   try {
