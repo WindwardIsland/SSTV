@@ -12,6 +12,7 @@ void setup() {
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
   convert_frequency_to_sin(all_pixel_sin, pixel_frequency);
+  byte[] bytes = get_bytes(all_pixel_sin);
 }
 
 void add_header_frequency(ArrayList<short[]> all_pixel_sin){
@@ -46,25 +47,6 @@ int grayscale_to_frequency(int gray){
   return frequency;
 }
 
-/*
-int[] convert_frequency_to_sin(int frequency){
-  double time_for_pixel = 0.0001; //
-  int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
-  
-  int amplitude = 32000; //loudness, arbitrary number
-  
-  int[] sin_wave = new int[samples_this_pixel]; 
-  short sample;
-  for (int i = 0; i < samples_this_pixel; i++){
-     sample = (short)(amplitude * sin(2 * PI * frequency * ((float)i / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
-     sin_wave[i] = sample;
-  }
-  
-  return sin_wave;
-}
-*/
-
 void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_frequency){
   double time_for_pixel = 0.0001; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
@@ -83,8 +65,22 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
   }
 }
 
-void write_to_wav(){
+byte[] get_bytes(ArrayList<short[]> all_pixel_sin){
+  byte[] bytes = new byte[all_pixel_sin.size() * 2]; //cannot be arraylist? since bytestream needs byte[]?
+  for (int i = 0; i < all_pixel_sin.size(); i++){
+    for (int j = 0; j < all_pixel_sin.get(i).length; j++){
+      bytes[i * 2] = (byte)(all_pixel_sin.get(i)[j] >> 8); 
+      bytes[i * 2 + 1] = (byte)(all_pixel_sin.get(i)[j] & 0b11111111); 
+    }
+  }
+  
+  return bytes;
+}
+
+void write_to_wav(ArrayList<short[]> all_pixel_sin){
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
+ 
+  byte[] pcm_data = new byte[all_pixel_sin.length * 2]; //get bytes converts short to bytes
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   
   try {
