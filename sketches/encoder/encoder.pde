@@ -13,6 +13,7 @@ void setup() {
   convert_pixel_to_frequency(img, pixel_frequency);
   convert_frequency_to_sin(all_pixel_sin, pixel_frequency);
   byte[] bytes = get_bytes(all_pixel_sin);
+  write_to_wav(bytes);
 }
 
 void add_header_frequency(ArrayList<short[]> all_pixel_sin){
@@ -66,26 +67,29 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
 }
 
 byte[] get_bytes(ArrayList<short[]> all_pixel_sin){
-  ArrayList<Byte> bytes = new ArrayList<Byte>(); 
+  ArrayList<Byte> bytes_list = new ArrayList<Byte>(); 
   for (int i = 0; i < all_pixel_sin.size(); i++){
     for (int j = 0; j < all_pixel_sin.get(i).length; j++){
-      bytes.add((byte)(all_pixel_sin.get(i)[j] >> 8));
-      bytes.add((byte)(all_pixel_sin.get(i)[j] & 0b11111111));
+      bytes_list.add((byte)(all_pixel_sin.get(i)[j] >> 8));
+      bytes_list.add((byte)(all_pixel_sin.get(i)[j] & 0b11111111));
     }
   }
   
-  return bytes.toArray(); 
+  byte[] bytes = new byte[bytes_list.size()];
+  for (int i = 0; i < bytes_list.size(); i++){
+    bytes[i] = bytes_list.get(i);
+  }
+  
+  return bytes; 
 }
 
-void write_to_wav(ArrayList<short[]> all_pixel_sin){
+void write_to_wav(byte[] pcm_data){
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
- 
-  byte[] pcm_data = new byte[all_pixel_sin.length * 2]; //get bytes converts short to bytes
-  
+   
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   
   try {
-    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File(sketchPath + "/test.wav"));
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File("/test.wav"));
   } 
   catch(Exception e) {
     e.printStackTrace();
