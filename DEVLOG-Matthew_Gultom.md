@@ -23,3 +23,7 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-14 - More updates to proposal file
 - ~10 min: Updated members' tasks in proposal
+
+### 2026-05-15 - Encoding + proposal
+- ~25 min: Worked on header function for encoding and overloaded convert_frequency_to_sin function (although still not understanding what the individual variables mean)
+- ~10 min: Included more tasks for each member (regarding encoding) in PROPOSAL.md file
