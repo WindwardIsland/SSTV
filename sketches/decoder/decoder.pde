@@ -13,7 +13,7 @@ void setup() {
   inputFile = new SoundFile(this, "test.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
   times = new ArrayList<>();
-  pitDet = new PitchDetector(this, 0);
+  pitDet = new PitchDetector(this, 0.95);
   pitDet.input(inputFile);
   inputFile.play();
   s = new Sound(this);
@@ -23,42 +23,45 @@ void setup() {
 }
 void draw () {
   if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 1000) {
-     if (second == 0) {
-       second++; 
-     } else {
-        exit(); 
-     }
+       noLoop();
+       currPlayTime = 0;
+       removeLeadingZeros();
+       if (!checkHeader()) exit();
+  } else {
+     float[] pitchAndConfidence = new float[2];
+    pitDet.analyze(pitchAndConfidence);  
+    println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis() + " Percent: "+ inputFile.percent());
+    frequencies.add(pitchAndConfidence[0]);
+    times.add(currPlayTime);
+    currPlayTime += 0.001;
   }
-  float[] pitchAndConfidence = new float[2];
-  pitDet.analyze(pitchAndConfidence);  
-  //println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis() + " Percent: "+ inputFile.percent());
-  frequencies.add(pitchAndConfidence[0]);
-  times.add(currPlayTime);
-  currPlayTime += 0.001;
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
-    if (frequencies.get(i) == 0.0) {
+    if (frequencies.get(i) == 0.0 || frequencies.get(i) == 440.0) {
        frequencies.remove(i);
+       times.remove(i);
        i--;
+    } else {
+      break;
     }
   }
 }
-void getFrequencies() { //gets frequencies and removes the zeros
-  float[] pitchAndConfidence = new float[2];
-  float bounds = inputFile.duration(); //this what it should be, just one for testing
-  //float bounds = 30;
-  // for (float i = 0; i < bounds; i += 0.01) {
-  //   pitDet.analyze(pitchAndConfidence);  
-  //   println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis() + " Percent: "+ inputFile.percent());
-  //   frequencies.add(pitchAndConfidence[0]);
-  //   times.add(i);
-  // }
-  // for (int i = 0; i < frequencies.size(); i++) {
-  //  if (frequencies.get(i) == 0.0) {
-  //    //println("AAAAA");
-  //     frequencies.remove(i);
-  //     i--;
-  //  }
-  //}  
+boolean checkHeader() {
+  float avgH1 = 0; //First Peak
+  float avgMid = 0;//Middle region
+  float avgH2 = 0;//
+  for (int i = 0; i < 300; i++) {
+     avgH1 += frequencies.get(i); 
+  }
+  println(avgH1/300);
+  for (int i = 300; i < 310; i++) {
+     avgMid += frequencies.get(i); 
+  }
+  println(avgMid/10);
+  for (int i = 310; i < 610; i++) {
+     avgH2 += frequencies.get(i); 
+  }
+  println(avgH2/300);
+  return false;
 }
