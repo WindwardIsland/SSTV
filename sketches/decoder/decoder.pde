@@ -30,15 +30,34 @@ void draw () {
   //if (!inputFile.isPlaying()) exit(); 
 }
 void removeLeadingZeros() {
-  
+  for (int i = 0; i < frequencies.size(); i++) {
+    if (frequencies.get(i) == 0.0) {
+       frequencies.remove(i);
+       i--;
+    }
+  }
 }
-void getFrequencies() {
+void getFrequencies() { //gets frequencies and removes the zeros
   float[] pitchAndConfidence = new float[2];
-   for (float i = 0; i < inputFile.duration(); i += 0.001) {
+  int bounds;
+  //bounds = inputFile.duration(); this what it should be, just one for testing
+  bounds = 1;
+   for (float i = 0; i < bounds; i += 0.001) {
      inputFile.playFor(0.001, i);
      pitDet.analyze(pitchAndConfidence);  
      println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + i);
      frequencies.add(pitchAndConfidence[0]);
      times.add(i);
    }
+   for (int i = 0; i < frequencies.size(); i++) {
+    if (frequencies.get(i) == 0.0) {
+      //println("AAAAA");
+       frequencies.remove(i);
+       i--;
+    }
+  }
+  //for (int i = 0; i < 100; i++) {
+  //  println(frequencies.get(i));
+  //}
+  
 }
