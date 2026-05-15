@@ -84,12 +84,14 @@ byte[] get_bytes(ArrayList<short[]> all_pixel_sin){
 }
 
 void write_to_wav(byte[] pcm_data){
-  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
-   
-  AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
+  String filename = "test.wav";
+  File sketchpath = new File(dataPath("") + "/" + filename);
   
+  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
+  AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   try {
-    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File("test.wav"));
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, sketchpath);
+    println("Wav file saved to " + sketchpath + ".");
   } 
   catch(Exception e) {
     e.printStackTrace();
