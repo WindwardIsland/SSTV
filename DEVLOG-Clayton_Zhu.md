@@ -31,3 +31,9 @@ Planning how to get frequencies, readme
 25 min: Researching how to write into wav file, looking at documentation for `AudioFormat`, `AudioInputStream`, `AudioSystem.write`  
 
 20 min: Converting short[]->byte[], and how to turn arraylist into 1 big array
+
+### 2026-05-14 - Research/Coding
+
+15 min: making compatible byte stream into `AudioInputStream`  
+
+20 min: Researching multi-color transmission
