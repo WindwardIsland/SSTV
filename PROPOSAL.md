@@ -68,6 +68,7 @@ Timeline not updated yet, but here's what we're thinking:
 - Encoding: Clayton/Matthew
     - Currently figuring this out, but here's how we're splitting up encoding:
     - Header/VIS: Matthew
+    - WAV header + resizing image to meet SSTV guidelines: Matthew (if Clayton hasn't taken these tasks already)
     - Converting from grayscale to color: Clayton
     - Sync pulses (horizontal/vertical): Clayton
 - Decoding: William (+ Clayton/Matthew if decoding seems like a much larger task like encoding)
