@@ -18,3 +18,6 @@ Did some code organization (caused some issues) and wrote half of the technical 
 
 ### 2026-05-13
 Started work on decode. Looked at a lot of documentation on the pitchAnalyzer and figured out it only works in the draw() file. Makes decoding more difficult, though it can still be done.
+
+### 2026-05-14
+Kept working on decode. Tried for about ~2 hours both in class and ath ome to get it to work with audio snippets, but those don't work for some reason. I then turned most of my code into a strategey that uses the  draw() function at 1000 refreshes/sec. Also added functions that read the header, and a shorter audio file. Took about ~4 hours in total.
