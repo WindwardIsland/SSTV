@@ -37,3 +37,9 @@ Planning how to get frequencies, readme
 15 min: making compatible byte stream into `AudioInputStream`  
 
 20 min: Researching multi-color transmission
+
+### 2026-05-16 - Research/Teaching
+
+15 min: Teaching groupmate how frequency-> sin works
+
+
