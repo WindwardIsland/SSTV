@@ -48,9 +48,11 @@ int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
 -loop through scanline thrice
 -uses YCbCr, where:
   -Y is brightness ie grayscale, Y = 0.3R + 0.59G + 0.1B
-  -Cb, difference between blue and brightness, B = ()
-  -Cr, difference between red and brightness
-  
+  -Cb, difference between blue and brightness, B = B - Y
+  -Cr, difference between red and brightness, R = R - Y
+  -G can be derived G = Y - 0.51(R-Y) - 0.19(B-Y)
+  -recieved with B = (B - Y) + Y, R = ...?
+-How to send sequentially?
 
 */
 
