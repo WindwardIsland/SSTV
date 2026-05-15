@@ -54,6 +54,14 @@ int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
   -recieved with B = (B - Y) + Y, R = ...?
 -How to send sequentially?
 
+"    
+After synchronization, the brightness levels for each color component are transmitted in sequence. This typically includes:
+    Green level
+    Blue level
+    Red level
+"
+Maybe send three different sin waves?
+
 */
 
 
