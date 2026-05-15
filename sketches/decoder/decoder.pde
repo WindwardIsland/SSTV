@@ -20,14 +20,6 @@ void setup() {
   frameRate(1000);
 }
 void draw () {
-  //float[] pitchAndConfidence = new float[2];
-  //pitDet.analyze(pitchAndConfidence);  
-  //int mills = millis();
-  //println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis());
-  //frequencies.add(pitchAndConfidence[0]);
-  //times.add(mills);
-  //println(inputFile.percent());
-  //if (!inputFile.isPlaying()) exit(); 
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
@@ -39,13 +31,11 @@ void removeLeadingZeros() {
 }
 void getFrequencies() { //gets frequencies and removes the zeros
   float[] pitchAndConfidence = new float[2];
-  int bounds;
-  //bounds = inputFile.duration(); this what it should be, just one for testing
-  bounds = 1;
+  float bounds = inputFile.duration(); //this what it should be, just one for testing
+  //float bounds = 30;
    for (float i = 0; i < bounds; i += 0.001) {
-     inputFile.playFor(0.001, i);
      pitDet.analyze(pitchAndConfidence);  
-     println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + i);
+     println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis());
      frequencies.add(pitchAndConfidence[0]);
      times.add(i);
    }
@@ -55,9 +45,5 @@ void getFrequencies() { //gets frequencies and removes the zeros
        frequencies.remove(i);
        i--;
     }
-  }
-  //for (int i = 0; i < 100; i++) {
-  //  println(frequencies.get(i));
-  //}
-  
+  }  
 }
