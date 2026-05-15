@@ -13,7 +13,7 @@ void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
   times = new ArrayList<>();
-  pitDet = new PitchDetector(this, 0.95);
+  pitDet = new PitchDetector(this, 0);
   pitDet.input(inputFile);
   inputFile.play();
   s = new Sound(this);
@@ -52,12 +52,32 @@ boolean checkHeader() {
   float avgMid = 0;//Middle region
   float avgH2 = 0;//
   int numAdd = 0;
-  while (times.get(currSample) <= 300 + startTime) {
-    numAdd++;
-    avgH1 += frequencies.get(currSample);
-    println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
+  while (times.get(currSample) <= 710 + startTime) {
+    println("Frequency: " + frequencies.get(currSample) + " Time: " + (times.get(currSample) - startTime));
     currSample++;
   }
-  println(avgH1 / numAdd);
+  //while (times.get(currSample) <= 300 + startTime) {
+  //  numAdd++;
+  //  avgH1 += frequencies.get(currSample);
+  //  println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
+  //  currSample++;
+  //}
+  //println(avgH1 / numAdd);
+  //numAdd = 0;
+  //while (times.get(currSample) <= 310 + startTime) {
+  //  numAdd++;
+  //  avgMid += frequencies.get(currSample);
+  //  println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
+  //  currSample++;
+  //}
+  //println(avgMid / numAdd);
+  //numAdd = 0;
+  //while (times.get(currSample) <= 610 + startTime) {
+  //  numAdd++;
+  //  avgH2 += frequencies.get(currSample);
+  //  //println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
+  //  currSample++;
+  //}
+  //println(avgH2 / numAdd);
   return false;
 }
