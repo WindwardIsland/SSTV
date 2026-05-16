@@ -38,8 +38,12 @@ Planning how to get frequencies, readme
 
 20 min: Researching multi-color transmission
 
-### 2026-05-16 - Research/Teaching
+### 2026-05-15 - Research/Teaching
 
 15 min: Teaching groupmate how frequency-> sin works
 
+### 2026-05-16 - Research/Coding
 
+60 min: Researching how FFT tells samples from different sin wave samples apart, overlapping windows, and increase samples per sin wave for proper FFT
+
+10 min: Added the horizontal sync pulse
