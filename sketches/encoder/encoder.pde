@@ -6,17 +6,17 @@ void setup() {
   PImage img = loadImage("data/Rem_Wallpaper.jpg");
   int size = img.width * img.height;  //1866240 for this img
   
-  ArrayList<short[]> all_pixel_sin = new ArrayList<>();
-  add_header_frequency(all_pixel_sin);
+  ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
+  add_header_frequency(master_sample_list);
   
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
-  convert_frequency_to_sin(all_pixel_sin, pixel_frequency);
-  byte[] bytes = get_bytes(all_pixel_sin);
+  create_master_sample_array(img, master_sample_list, pixel_frequency); //previously convert_frequency_tosin
+  byte[] bytes = get_bytes(master_sample_list);
   write_to_wav(bytes);
 }
 
-void add_header_frequency(ArrayList<short[]> all_pixel_sin){
+void add_header_frequency(ArrayList<short[]> master_sample_list){
   //purpose? necessary for non-analog?
   double time_for_pixel = 0.001; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
@@ -70,7 +70,9 @@ int grayscale_to_frequency(int gray){
   return frequency;
 }
 
-void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_frequency){
+
+
+void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency){
   double time_for_pixel = 0.0001; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
@@ -84,16 +86,26 @@ void convert_frequency_to_sin(ArrayList<short[]> all_pixel_sin, int[] pixel_freq
        sample = (short)(amplitude * sin(2 * PI * pixel_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
        sin_wave[sample_idx] = sample;
     }
-    all_pixel_sin.add(sin_wave);
+    master_sample_list.add(sin_wave); //add 1 image scanline
+    
+    if (pixel_idx % img.width == 0){
+      double time_for_sync = 0.005; //5 ms
+      int samples_for_sync = (int)(time_for_sync * (double)samples_per_second);
+      for (int sample_idx = 0; sample_idx < samples_for_sync; sample_idx++){ //loop for every sample in sync
+       sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+       sin_wave[sample_idx] = sample;
+      }
+    }
+    master_sample_list.add(sin_wave); //add horizontal sync
   }
 }
 
-byte[] get_bytes(ArrayList<short[]> all_pixel_sin){
+byte[] get_bytes(ArrayList<short[]> master_sample_list){
   ArrayList<Byte> bytes_list = new ArrayList<Byte>(); 
-  for (int i = 0; i < all_pixel_sin.size(); i++){
-    for (int j = 0; j < all_pixel_sin.get(i).length; j++){
-      bytes_list.add((byte)(all_pixel_sin.get(i)[j] >> 8));
-      bytes_list.add((byte)(all_pixel_sin.get(i)[j] & 0b11111111));
+  for (int i = 0; i < master_sample_list.size(); i++){
+    for (int j = 0; j < master_sample_list.get(i).length; j++){
+      bytes_list.add((byte)(master_sample_list.get(i)[j] >> 8));
+      bytes_list.add((byte)(master_sample_list.get(i)[j] & 0b11111111));
     }
   }
   

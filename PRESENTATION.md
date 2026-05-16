@@ -29,8 +29,12 @@ Used for planning for now:
 
 ## Decoding: 
 
-- How to separate frequencies? 
+#### How to separate contiguous sin waves with differing frequencies? 
+	- Window overlapping
+	- SFFT: short FFT, break longer signal into smaller intervals to do higher confidence FFT
 - Resolution: frequency_range / # of samples = number of FFT buckets?
+	- 44100 samples/second * 0.0456 seconds/pixel = ~2000 samples/pixel
+	- 44100 / ~2000 = 20 Hz per bucket (FFT identifies frequencies in 20 Hz intervals)
 
 ### Steps in understanding how to do this?
 1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
