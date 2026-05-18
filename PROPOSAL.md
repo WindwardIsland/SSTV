@@ -59,6 +59,15 @@ Regarding saving the frequencies:
 # Intended pacing:
 
 Timeline not updated yet, but here's what we're thinking:
-- Encoding: Clayton
-- Decoding: William/Matthew
+- Encoding: Clayton/Matthew
+- Decoding: William
 - Spectrogram: William/Matthew
+
+
+### Encoding Timeline:
+1. 5/08 - 5/12: Research SSTV, familiarizing ourselves with different components, and how to work with those component (ie. purpose of header and whether its useful in non-radio, how to denote the mode, what libraries allows us to interact with audio)
+2. 5/13 - 5/15: Grayscale prototype, convert pixels into frequencies into samples and written into a WAV file, research how to do color transmission, and appending header to file 
+3. 5/16 - 5/18: Add horizontal sync pulses and add other components in the header
+4. 5/19: Testing Encoded audio using online decoder
+5. 5/20 - 5/23: Patch any bugs found in decoder
+6. 5/24 -5/26: Organize information to present
