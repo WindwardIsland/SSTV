@@ -131,6 +131,19 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
 }
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list){
+  /*
+Add bytes of vis
+The VIS consists of bits of 30 milliseconds in length. The code starts with a start bit at 1,200 Hz, followed by 7 data bits (LSB first; 1,100 Hz for 1, 1,300 Hz for 0). 
+An even parity bit follows, then a stop bit at 1,200 Hz. For example, the bits corresponding the decimal numbers 44 or 32 imply that the mode is Martin M1, whereas the 
+number 60 represents Scottie S1.   
+
+  1 byte + 2 bits: start, 0-7(7 is parity), end
+  30 ms for each bit 
+  
+  Followed
+  */
+  
+  
   ArrayList<Byte> bytes_list = new ArrayList<Byte>(); 
   for (int i = 0; i < master_sample_list.size(); i++){
     for (int j = 0; j < master_sample_list.get(i).length; j++){
