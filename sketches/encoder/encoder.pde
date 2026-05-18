@@ -1,3 +1,17 @@
+/*
+Assumptions encoder is making:
+1. Decoder uses overlapping windows to handle non-continuous signal
+2. Decoder can detect GBR sequentially
+3. Regular wav file header does not exist
+4. Decoder can handle larger frequency windows
+
+To do:
+1. Change timings to match with actual
+2. Resize image to Martin M1 
+3. Change array size to account for all bytes
+*/
+
+
 import javax.sound.sampled.*;
 import java.io.*;
 import java.util.Arrays;
@@ -7,7 +21,7 @@ void setup() {
   int size = img.width * img.height;  //1866240 for this img
   
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
-  add_header_frequency(master_sample_list);
+  add_header_samples(master_sample_list);
   
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
@@ -16,17 +30,23 @@ void setup() {
   write_to_wav(bytes);
 }
 
-void add_header_frequency(ArrayList<short[]> master_sample_list){
-  //purpose? necessary for non-analog?
-  double time_for_pixel = 0.001; //seconds
+void add_header_samples(ArrayList<short[]> master_sample_list){
+  //purpose: otherwise online decoder gives error
+  double time_for_sync = 0.3; //seconds
   int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
+  int samples_this_sync = (int)(time_for_sync * (double)samples_per_second);
   
   int amplitude = 32000; //loudness, arbitrary number
   
   
-  
+  return;
   }
+
+void add_vis_bytes(){
+  //how to index bytestream to header end and write
+  
+  return ;
+}
 
 int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
   for (int i = 0; i < img.width * img.height; i++){
@@ -43,28 +63,6 @@ int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
   return pixel_to_frequency;
 }
 
-/* Color encoding
--sequential GBR
--loop through scanline thrice
--uses YCbCr, where:
-  -Y is brightness ie grayscale, Y = 0.3R + 0.59G + 0.1B
-  -Cb, difference between blue and brightness, B = B - Y
-  -Cr, difference between red and brightness, R = R - Y
-  -G can be derived G = Y - 0.51(R-Y) - 0.19(B-Y)
-  -recieved with B = (B - Y) + Y, R = ...?
--How to send sequentially?
-
-"    
-After synchronization, the brightness levels for each color component are transmitted in sequence. This typically includes:
-    Green level
-    Blue level
-    Red level
-"
-Maybe send three different sin waves?
-
-*/
-
-
 int grayscale_to_frequency(int gray){
   int frequency = (int)(1500 + ((float)gray/255.0) * (2300-1500));
   return frequency;
@@ -74,6 +72,7 @@ void GBR_to_frequency(color c){
   //[SYNC][GGG...][BBB...][RRR...][SYNC]
   //Must change time_per_pixel to 0.457 ms
   //also change sync to 0.4862 ms
+  //grayscale but 3x
   
   //Decoder's job to use timings (from mode) to figure out where colors start and end
   return;
@@ -138,4 +137,3 @@ void write_to_wav(byte[] pcm_data){
     e.printStackTrace();
   }
 }
-//
