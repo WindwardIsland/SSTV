@@ -70,7 +70,14 @@ int grayscale_to_frequency(int gray){
   return frequency;
 }
 
-
+void GBR_to_frequency(color c){
+  //[SYNC][GGG...][BBB...][RRR...][SYNC]
+  //Must change time_per_pixel to 0.457 ms
+  //also change sync to 0.4862 ms
+  
+  //Decoder's job to use timings (from mode) to figure out where colors start and end
+  return;
+}
 
 void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency){
   double time_for_pixel = 0.0001; //seconds
