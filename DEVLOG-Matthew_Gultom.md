@@ -28,3 +28,6 @@ This document must be updated daily every time you finish a work session.
 - ~25 min: Worked on header function for encoding and overloaded convert_frequency_to_sin function (although still not understanding what the individual variables mean)
 - ~10 min: Included more tasks for each member (regarding encoding) in PROPOSAL.md file
 - ~25 min: Researched and tried to understand how to specifically convert frequencies to sine waves (to be outputted to a .wav file), which is needed for the header/leader tones
+
+### 2026-05-18 - Research + spectrogram
+- ~15 min: Concluded research on how to convert frequencies to sine waves
