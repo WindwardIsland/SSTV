@@ -84,10 +84,34 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
   
   int amplitude = 32000; //loudness, arbitrary number
-    
+  
+  short[] sin_wave = new short[samples_this_pixel]; 
+  short sample;
+  
+  double time_for_leader = 0.3; //seconds
+  int samples_this_leader = (int)(time_for_leader * (double)samples_per_second);  
+  double time_for_break = 0.01; //seconds
+  int samples_this_break = (int)(time_for_break * (double)samples_per_second);
+  
+  for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++){
+    sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sin_wave[leader_idx] = sample;
+  }
+  master_sample_list.add(sin_wave); //add leader part 1
+  
+  for (int break_idx = 0; break_idx < samples_this_break; break_idx++){
+    sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)break_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sin_wave[break_idx] = sample;
+  }
+  master_sample_list.add(sin_wave); //add break
+  
+  for (int leader_idx = 0; leader_idx < samples_this_break; leader_idx++){
+    sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sin_wave[leader_idx] = sample;
+  }
+  master_sample_list.add(sin_wave); //add leader part 2 
+  
   for (int pixel_idx = 0; pixel_idx < pixel_frequency.length; pixel_idx++){ //loop for every pixel
-    short[] sin_wave = new short[samples_this_pixel]; 
-    short sample;
     for (int sample_idx = 0; sample_idx < samples_this_pixel; sample_idx++){ //loop for every sample in pixel
        sample = (short)(amplitude * sin(2 * PI * pixel_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
        sin_wave[sample_idx] = sample;
