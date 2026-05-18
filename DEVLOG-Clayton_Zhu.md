@@ -47,3 +47,9 @@ Planning how to get frequencies, readme
 60 min: Researching how FFT tells samples from different sin wave samples apart, overlapping windows, and increase samples per sin wave for proper FFT
 
 10 min: Added the horizontal sync pulse
+
+### 2026-05-18 - Proposal/Planning
+
+10 min: Detailed proposal for encoding with testing 
+
+20 min: Planned for how to implement color transmission through regular, sequential color transmission
