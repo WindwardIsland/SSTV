@@ -31,3 +31,4 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-18 - Research + spectrogram
 - ~15 min: Concluded research on how to convert frequencies to sine waves
+- ~25 min: Research on FFT and spectrograms
