@@ -1,20 +1,21 @@
 import processing.sound.*;
 import java.util.Arrays;
 SoundFile inputFile;
-PitchDetector pitDet;
+FFT fft;
 Sound s;
 float currentPos = 0; //in seconds
-ArrayList<Float> frequencies;
+ArrayList<Float[]> frequencies;
 ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
+int numBands = 16;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
   times = new ArrayList<>();
-  pitDet = new PitchDetector(this, 0);
-  pitDet.input(inputFile);
+  fft = new FFT(this, numBands);
+  fft.input(inputFile);
   inputFile.play();
   s = new Sound(this);
   s.volume(0);
@@ -25,28 +26,27 @@ void draw () {
   if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
     println("Started processing now.");   
     noLoop();
-    removeLeadingZeros();
+    //removeLeadingZeros();
     startTime = times.get(0);
     //if (!checkHeader()) exit();
-    checkHeader();
-    int VIS = checkVIS();
+    //checkHeader();
+    //int VIS = checkVIS();
   } else {
-     float[] pitchAndConfidence = new float[2];
-    pitDet.analyze(pitchAndConfidence);  
-    //println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis() + " Percent: "+ inputFile.percent());
-    frequencies.add(pitchAndConfidence[0]);
-    times.add(millis());
+    float[] spec = new float[numBands];
+    fft.analyze(spec);
+    println(spec);
+    times.add(millis() - startTime);
   }
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
-    if (frequencies.get(i) == 0.0 || frequencies.get(i) == 440.0) {
-       frequencies.remove(i);
-       times.remove(i);
-       i--;
-    } else {
-      break;
-    }
+    //if (frequencies.get(i) == 0.0 || frequencies.get(i) == 440.0) {
+    //   frequencies.remove(i);
+    //   times.remove(i);
+    //   i--;
+    //} else {
+    //  break;
+    //}
   }
 }
 float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
@@ -54,9 +54,9 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
   float avgFreq = 0;
   int numAdd = 0;
   while (times.get(startSample) < amountTime + currTime) {
-    println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample) - startTime));
+    println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
      numAdd++;
-     avgFreq += frequencies.get(startSample);
+     //avgFreq += frequencies.get(startSample);
      startSample++;
      if (useCurrSample) currSample++;
   }
