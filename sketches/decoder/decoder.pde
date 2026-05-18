@@ -33,7 +33,7 @@ void draw () {
     //int VIS = checkVIS();
   } else {
     float[] spec = new float[numBands];
-    fft.analyze(spec);
+    fft.analyze(spec); //DO MORE RESEARCH
     println(spec);
     times.add(millis() - startTime);
   }
