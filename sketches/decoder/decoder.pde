@@ -27,7 +27,9 @@ void draw () {
     noLoop();
     removeLeadingZeros();
     startTime = times.get(0);
-    if (!checkHeader()) exit();
+    //if (!checkHeader()) exit();
+    checkHeader();
+    int VIS = checkVIS();
   } else {
      float[] pitchAndConfidence = new float[2];
     pitDet.analyze(pitchAndConfidence);  
@@ -48,53 +50,34 @@ void removeLeadingZeros() {
   }
 }
 float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
+  println("New one");
   float avgFreq = 0;
   int numAdd = 0;
-  while (times.get(startSample) <= amountTime + currTime) {
+  while (times.get(startSample) < amountTime + currTime) {
+    println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample) - startTime));
      numAdd++;
      avgFreq += frequencies.get(startSample);
      startSample++;
      if (useCurrSample) currSample++;
   }
-  println(numAdd);
+  //println(numAdd);
+
   return avgFreq / numAdd;
 }
+int checkVIS() {
+  int VIS = 0;
+  float startBit = getAvgFreq(30, currSample, times.get(currSample), true);
+  println(startBit);
+  for (int i = 0; i < 8; i++) {
+     float freq = getAvgFreq(30, currSample, times.get(currSample), true);
+     println("VIS Bit " + (i + 1) + " Freq: " + freq);
+  }
+  return 0;
+}
 boolean checkHeader() {
-  float avgH1 = 0; //First Peak
-  float avgMid = 0;//Middle region
-  float avgH2 = 0;//Third Peak
-  int numAdd = 0;
-  println("FIRST");
-  println(getAvgFreq(300, currSample, times.get(currSample), false));
-  while (times.get(currSample) <= 300 + startTime) {
-    numAdd++;
-    avgH1 += frequencies.get(currSample);
-    //println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
-    currSample++;
-  }
-  println(numAdd);
-  println(avgH1 / numAdd);
-  println("SECOND");
-  println(getAvgFreq(10, currSample, times.get(currSample), false));
-  numAdd = 0;
-  while (times.get(currSample) <= 310 + startTime) {
-    numAdd++;
-    avgMid += frequencies.get(currSample);
-    //println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
-    currSample++;
-  }
-  println(numAdd);
-  println(avgMid / numAdd);
-  println("THIRD");
-  println(getAvgFreq(300, currSample, times.get(currSample), false));
-  numAdd = 0;
-  while (times.get(currSample) <= 610 + startTime) {
-    numAdd++;
-    avgH2 += frequencies.get(currSample);
-    //println("Frequency: " + frequencies.get(currSample) + " Time: " + times.get(currSample));
-    currSample++;
-  }
-  println(numAdd);
-  println(avgH2 / numAdd);
+  float avgH1 = getAvgFreq(300, currSample, times.get(currSample), true); //First Peak
+  float avgMid = getAvgFreq(10, currSample, times.get(currSample), true);//Middle region
+  float avgH2 = getAvgFreq(300, currSample, times.get(currSample), true);//Third Peak
+  println(avgH1 + " " + avgMid + " " + avgH2);
   return false;
 }
