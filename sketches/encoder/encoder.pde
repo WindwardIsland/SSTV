@@ -94,7 +94,7 @@ void add_one_bit(short[] sin_wave, int bit_index) {
   double time_for_vis = 0.03; //seconds
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
-  for (int bit_idx = bit_index * samples_this_vis; bit_idx < bit_idx + samples_this_vis; bit_idx++) {
+  for (int bit_idx = bit_index * samples_this_vis; bit_idx < (bit_index+1) * samples_this_vis; bit_idx++) {
     short sample = (short)(amplitude * sin(2 * PI * 1100 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx] = sample;
   }
@@ -109,7 +109,7 @@ void add_zero_bit(short[] sin_wave, int bit_index) {
   double time_for_vis = 0.03; //seconds
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
-  for (int bit_idx = bit_index * samples_this_vis; bit_idx < bit_idx + samples_this_vis; bit_idx++) {
+  for (int bit_idx = bit_index * samples_this_vis; bit_idx < (bit_index+1) * samples_this_vis; bit_idx++) {
     short sample = (short)(amplitude * sin(2 * PI * 1300 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx] = sample;
   }
@@ -124,7 +124,7 @@ void add_start_or_end_bits(short[] sin_wave, int bit_index) {
   double time_for_vis = 0.03; //seconds
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
-  for (int bit_idx = bit_index * samples_this_vis; bit_idx < bit_idx + samples_this_vis; bit_idx++) {
+  for (int bit_idx = bit_index * samples_this_vis; bit_idx < (bit_index+1) * samples_this_vis; bit_idx++) {
     short sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx] = sample;
   }
