@@ -9,7 +9,7 @@ ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 2048;
+int numBands = 8192;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
@@ -17,8 +17,7 @@ void setup() {
   fft = new FFT(this, numBands);
   fft.input(inputFile);
   inputFile.play();
-  s = new Sound(this);
-  s.volume(0);
+  Sound.volume(0);
   frameRate(1000);
   startTime = millis();
 }
@@ -30,7 +29,7 @@ void draw () {
     startTime = times.get(0);
     //if (!checkHeader()) exit();
     checkHeader();
-    //int VIS = checkVIS();
+    int VIS = checkVIS();
   } else {
     float[] spec = new float[numBands];
     fft.analyze(spec); //DO MORE RESEARCH
@@ -45,14 +44,18 @@ void draw () {
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
   float highestInd = 0;
+  float secondHighest = 0;
+  float secondInd = 0;
   for (int i = 0; i < numBands / 2; i++) {
     //println(arr[i]);
       if (arr[i] > highestAmp) {
+        secondHighest = highestAmp;
+        secondInd = highestInd;
           highestAmp = arr[i];
           highestInd = i;
       }
   }
-  //println((highestInd * inputFile.sampleRate()) / (2*numBands));
+  //println((secondInd * inputFile.sampleRate()) / (2*numBands));
   return (highestInd * inputFile.sampleRate()) / (2*numBands);
 }
 void removeLeadingZeros() {
@@ -72,7 +75,7 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
   float avgFreq = 0;
   int numAdd = 0;
   while (times.get(startSample) < amountTime + currTime) {
-    //println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
+    //println(" Time: " + (times.get(startSample)));
      numAdd++;
      avgFreq += getHighestFreq(frequencies.get(startSample));
      startSample++;
@@ -84,6 +87,7 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
 }
 int checkVIS() {
   int VIS = 0;
+  println("Time: " +  (times.get(currSample) - startTime));
   float startBit = getAvgFreq(30, currSample, times.get(currSample), true);
   println(startBit);
   for (int i = 0; i < 8; i++) {
