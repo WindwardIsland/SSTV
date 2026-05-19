@@ -4,12 +4,12 @@ SoundFile inputFile;
 FFT fft;
 Sound s;
 float currentPos = 0; //in seconds
-ArrayList<Float[]> frequencies;
+ArrayList<float[]> frequencies;
 ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 8;
+int numBands = 128;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
@@ -34,13 +34,24 @@ void draw () {
   } else {
     float[] spec = new float[numBands];
     fft.analyze(spec); //DO MORE RESEARCH
-    println("NEW");
-    for (int i = 0; i < numBands; i++) {// Freq = binIndex * sampleRate / (2*numBands)
-       float freq = (i * inputFile.sampleRate()) / (2*numBands);
-       println("Freq: " + freq + "  Amplitude: " + spec[i]);
-    }
+    frequencies.add(spec);
+    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
+    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
+    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
+    //}
     times.add(millis() - startTime);
   }
+}
+float getHighestFreq (float[] arr) {
+  float highestAmp = 0;
+  float highestInd = 0;
+  for (int i = 0; i < numBands; i++) {
+      if (arr[i] > highestAmp) {
+          highestAmp = arr[i];
+          highestInd = i;
+      }
+  }
+  return (highestInd * inputFile.sampleRate()) / (2*numBands);
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
@@ -60,7 +71,7 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
   while (times.get(startSample) < amountTime + currTime) {
     println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
      numAdd++;
-     //avgFreq += frequencies.get(startSample);
+     avgFreq += getHighestFreq(frequencies.get(startSample));
      startSample++;
      if (useCurrSample) currSample++;
   }
