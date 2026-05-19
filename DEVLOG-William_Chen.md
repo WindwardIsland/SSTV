@@ -21,3 +21,9 @@ Started work on decode. Looked at a lot of documentation on the pitchAnalyzer an
 
 ### 2026-05-14
 Kept working on decode. Tried for about ~2 hours both in class and ath ome to get it to work with audio snippets, but those don't work for some reason. I then turned most of my code into a strategey that uses the  draw() function at 1000 refreshes/sec. Also added functions that read the header, and a shorter audio file. Took about ~4 hours in total.
+
+### 2026-05-15
+More work on decode. Added two new functions, one to get the frequency over a period of time and another to get the VIS bytes of the file. Also improved syncronization by changing how I use the startTime variable. Took around 1 hour.
+
+### 2026-05-16
+Switched in function for getting frequency with a fft, and figured out how to get frequencies from there. Doesn't seem like an easy "get highest amplitude" solution would work here though, because audio is layered in complex ways here. Will need to do more research on that.

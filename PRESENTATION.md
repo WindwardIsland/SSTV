@@ -29,6 +29,15 @@ Used for planning for now:
     -  Sample: Convert frequency and time per pixel into discrete unit
 - color mapping from comprehensive SSTV guide 
 
+## Decoding: 
+
+#### How to separate contiguous sin waves with differing frequencies? 
+	- Window overlapping
+	- SFFT: short FFT, break longer signal into smaller intervals to do higher confidence FFT
+- Resolution: frequency_range / # of samples = number of FFT buckets?
+	- 44100 samples/second * 0.0456 seconds/pixel = ~2000 samples/pixel
+	- 44100 / ~2000 = 20 Hz per bucket (FFT identifies frequencies in 20 Hz intervals)
+
 ### Steps in understanding how to do this?
 1. Learn more about SSTV encoded structure: purpose of parity bit? How frequency represented in bits? Symbolic and linearly varying?
 2. If cannot find info, do steps 3, 4, 5:
@@ -40,6 +49,7 @@ Used for planning for now:
     - Making the audio can be through the [SinOsc](https://processing.org/reference/libraries/sound/SinOsc.html) class with constantly changed frequencies (though changing the frequency continuously might be a issue). It probably can also make leader tones.
     - Finding the frequency of encoded audio should go through the [PitchDetector](https://processing.org/reference/libraries/sound/PitchDetector.html) library but this requires splitting the audio at specific intervals so this might be tricky. 
 
+# Writing Frequency to Wav, done
 Main issue is, how does one save files produced by this? Maybe through changing output devices? idk
 
 **UPDATE**: Using the `outputDevice()` method as part of the Processing Sound library and the Java Sound API (which includes the `AudioSystem` and `TargetDataLine` classes), we can do the following:

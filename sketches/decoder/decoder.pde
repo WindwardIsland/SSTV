@@ -1,20 +1,21 @@
 import processing.sound.*;
 import java.util.Arrays;
 SoundFile inputFile;
-PitchDetector pitDet;
+FFT fft;
 Sound s;
 float currentPos = 0; //in seconds
-ArrayList<Float> frequencies;
-ArrayList<Float> times;
+ArrayList<float[]> frequencies;
+ArrayList<Integer> times;
 int second = 0;
 int startTime;
-float currPlayTime;
+int currSample = 0; 
+int numBands = 2048;
 void setup() {
-  inputFile = new SoundFile(this, "test.wav"); //Change test later to actually use names.
+  inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
   times = new ArrayList<>();
-  pitDet = new PitchDetector(this, 0.95);
-  pitDet.input(inputFile);
+  fft = new FFT(this, numBands);
+  fft.input(inputFile);
   inputFile.play();
   s = new Sound(this);
   s.volume(0);
@@ -22,23 +23,42 @@ void setup() {
   startTime = millis();
 }
 void draw () {
-  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 1000) {
-       noLoop();
-       currPlayTime = 0;
-       removeLeadingZeros();
-       if (!checkHeader()) exit();
+  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
+    println("Started processing now.");   
+    noLoop();
+    removeLeadingZeros();
+    startTime = times.get(0);
+    //if (!checkHeader()) exit();
+    checkHeader();
+    //int VIS = checkVIS();
   } else {
-     float[] pitchAndConfidence = new float[2];
-    pitDet.analyze(pitchAndConfidence);  
-    println("Freq: " + pitchAndConfidence[0] + " Confidence: " + pitchAndConfidence[1] + " Time: " + millis() + " Percent: "+ inputFile.percent());
-    frequencies.add(pitchAndConfidence[0]);
-    times.add(currPlayTime);
-    currPlayTime += 0.001;
+    float[] spec = new float[numBands];
+    fft.analyze(spec); //DO MORE RESEARCH
+    frequencies.add(spec);
+    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
+    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
+    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
+    //}
+    times.add(millis() - startTime);
   }
+}
+float getHighestFreq (float[] arr) {
+  float highestAmp = 0;
+  float highestInd = 0;
+  for (int i = 0; i < numBands / 2; i++) {
+    //println(arr[i]);
+      if (arr[i] > highestAmp) {
+          highestAmp = arr[i];
+          highestInd = i;
+      }
+  }
+  //println((highestInd * inputFile.sampleRate()) / (2*numBands));
+  return (highestInd * inputFile.sampleRate()) / (2*numBands);
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
-    if (frequencies.get(i) == 0.0 || frequencies.get(i) == 440.0) {
+    if (getHighestFreq(frequencies.get(i)) == 0.0 || getHighestFreq(frequencies.get(i)) == 440.0) {
+      //println(getHighestFreq(frequencies.get(i)));
        frequencies.remove(i);
        times.remove(i);
        i--;
@@ -47,21 +67,35 @@ void removeLeadingZeros() {
     }
   }
 }
+float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
+  //println("New one");
+  float avgFreq = 0;
+  int numAdd = 0;
+  while (times.get(startSample) < amountTime + currTime) {
+    //println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
+     numAdd++;
+     avgFreq += getHighestFreq(frequencies.get(startSample));
+     startSample++;
+     if (useCurrSample) currSample++;
+  }
+  //println(numAdd);
+
+  return avgFreq / numAdd;
+}
+int checkVIS() {
+  int VIS = 0;
+  float startBit = getAvgFreq(30, currSample, times.get(currSample), true);
+  println(startBit);
+  for (int i = 0; i < 8; i++) {
+     float freq = getAvgFreq(30, currSample, times.get(currSample), true);
+     println("VIS Bit " + (i + 1) + " Freq: " + freq);
+  }
+  return 0;
+}
 boolean checkHeader() {
-  float avgH1 = 0; //First Peak
-  float avgMid = 0;//Middle region
-  float avgH2 = 0;//
-  for (int i = 0; i < 300; i++) {
-     avgH1 += frequencies.get(i); 
-  }
-  println(avgH1/300);
-  for (int i = 300; i < 310; i++) {
-     avgMid += frequencies.get(i); 
-  }
-  println(avgMid/10);
-  for (int i = 310; i < 610; i++) {
-     avgH2 += frequencies.get(i); 
-  }
-  println(avgH2/300);
+  float avgH1 = getAvgFreq(300, currSample, times.get(currSample), true); //First Peak
+  float avgMid = getAvgFreq(10, currSample, times.get(currSample), true);//Middle region
+  float avgH2 = getAvgFreq(300, currSample, times.get(currSample), true);//Third Peak
+  println(avgH1 + " " + avgMid + " " + avgH2);
   return false;
 }
