@@ -48,8 +48,14 @@ Planning how to get frequencies, readme
 
 10 min: Added the horizontal sync pulse
 
-### 2026-05-18 - Proposal/Planning
+### 2026-05-17 - Proposal/Planning
 
 10 min: Detailed proposal for encoding with testing 
 
 20 min: Planned for how to implement color transmission through regular, sequential color transmission
+
+### 2026-05-18 - Coding
+
+30 min: Looking at VIS description and researching binary representation vs byte, purpose of parity bit, and more
+
+30 min: refactoring previous code to enable VIS insertion
