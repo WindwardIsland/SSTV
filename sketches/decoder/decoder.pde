@@ -9,7 +9,7 @@ ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 128;
+int numBands = 2048;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
@@ -26,10 +26,10 @@ void draw () {
   if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
     println("Started processing now.");   
     noLoop();
-    //removeLeadingZeros();
+    removeLeadingZeros();
     startTime = times.get(0);
     //if (!checkHeader()) exit();
-    //checkHeader();
+    checkHeader();
     //int VIS = checkVIS();
   } else {
     float[] spec = new float[numBands];
@@ -45,31 +45,34 @@ void draw () {
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
   float highestInd = 0;
-  for (int i = 0; i < numBands; i++) {
+  for (int i = 0; i < numBands / 2; i++) {
+    //println(arr[i]);
       if (arr[i] > highestAmp) {
           highestAmp = arr[i];
           highestInd = i;
       }
   }
+  //println((highestInd * inputFile.sampleRate()) / (2*numBands));
   return (highestInd * inputFile.sampleRate()) / (2*numBands);
 }
 void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
-    //if (frequencies.get(i) == 0.0 || frequencies.get(i) == 440.0) {
-    //   frequencies.remove(i);
-    //   times.remove(i);
-    //   i--;
-    //} else {
-    //  break;
-    //}
+    if (getHighestFreq(frequencies.get(i)) == 0.0 || getHighestFreq(frequencies.get(i)) == 440.0) {
+      //println(getHighestFreq(frequencies.get(i)));
+       frequencies.remove(i);
+       times.remove(i);
+       i--;
+    } else {
+      break;
+    }
   }
 }
 float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
-  println("New one");
+  //println("New one");
   float avgFreq = 0;
   int numAdd = 0;
   while (times.get(startSample) < amountTime + currTime) {
-    println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
+    //println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
      numAdd++;
      avgFreq += getHighestFreq(frequencies.get(startSample));
      startSample++;

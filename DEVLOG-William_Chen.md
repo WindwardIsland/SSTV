@@ -24,3 +24,6 @@ Kept working on decode. Tried for about ~2 hours both in class and ath ome to ge
 
 ### 2026-05-15
 More work on decode. Added two new functions, one to get the frequency over a period of time and another to get the VIS bytes of the file. Also improved syncronization by changing how I use the startTime variable. Took around 1 hour.
+
+### 2026-05-16
+Switched in function for getting frequency with a fft, and figured out how to get frequencies from there. Doesn't seem like an easy "get highest amplitude" solution would work here though, because audio is layered in complex ways here. Will need to do more research on that.
