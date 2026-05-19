@@ -5,15 +5,29 @@ This document must be updated daily every time you finish a work session.
 ## Matthew Gultom
 
 ### 2026-05-11 - Processing/Java Audio
-- Did research through Wikipedia about SSTV
-- Did research about outputting audio to a file (.wav) using Processing/Java audio libraries
+- ~30 min: Did research through Wikipedia about SSTV
+- ~30 min: Did research about outputting audio to a file (.wav) using Processing/Java audio libraries
 
 ### 2026-05-12 - More reading up on SSTV encoding
-- Decided on incorporating Martin M1 encoding mode for SSTV for simplicity (will do Scottie S1 later)
-- Looked into how headers and scanlines are incorporated in SSTV
+- ~15 min: Decided on incorporating Martin M1 encoding mode for SSTV for simplicity (will do Scottie S1 later)
+- ~25 min: Looked into how headers and scanlines are incorporated in SSTV
 
 ### 2026-05-13 - Updated proposal file
-- Updated proposal markdown file with more clarification on encoding (specifically outputting audio to a file)
-- Added more clarification to other things in proposal markdown file
-- Cleaned up formatting of presentation file (currently for planning) for readability purposes
-- Researched audio sampling and how to accomplish it in Java/Processing using Java Sound API
+- ~10 min: Updated proposal markdown file with more clarification on encoding (specifically outputting audio to a file)
+- ~15 min: Added more clarification to other things in proposal markdown file
+- ~15 min: Cleaned up formatting of presentation file (currently for planning) for readability purposes
+- ~20 min: Researched audio sampling and how to accomplish it in Java/Processing using Java Sound API
+- ~10 min: Updated proposal markdown file with updated members' tasks
+- ~10 min: Updated proposal with clarification on sync pulses in SSTV
+- ~10 min: Updated presentation file with link to SSTV Wikipedia page for reference
+
+### 2026-05-14 - More updates to proposal file
+- ~10 min: Updated members' tasks in proposal
+
+### 2026-05-15 - Encoding + proposal
+- ~25 min: Worked on header function for encoding and overloaded convert_frequency_to_sin function (although still not understanding what the individual variables mean)
+- ~10 min: Included more tasks for each member (regarding encoding) in PROPOSAL.md file
+- ~25 min: Researched and tried to understand how to specifically convert frequencies to sine waves (to be outputted to a .wav file), which is needed for the header/leader tones
+
+### 2026-05-18 - Research + spectrogram
+- ~15 min: Concluded research on how to convert frequencies to sine waves

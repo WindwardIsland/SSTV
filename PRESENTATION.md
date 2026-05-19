@@ -14,6 +14,8 @@ Used for planning for now:
 # Intended pacing:                                                                                                                                                                                                              A timeline with expected completion dates of parts of the project. (CHANGE THIS!!!!!)                    
 
 # War Plans:  
+
+- Main Wikipedia page on SSTV for reference (this is *very* helpful in the planning stage): https://en.wikipedia.org/wiki/Slow-scan_television#Current_systems
 ## Encoding:  
 
 - Load the image into the encoder 

@@ -21,7 +21,11 @@ void setup() {
   int size = img.width * img.height;  //1866240 for this img
   
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
-  add_header_samples(master_sample_list);
+  //master sample array for header
+  //convert to bytes
+  //write in VIS
+  //master sample array for syncs and scanlines
+  //convert rest to bytes
   
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
@@ -29,18 +33,6 @@ void setup() {
   byte[] bytes = get_bytes(master_sample_list);
   write_to_wav(bytes);
 }
-
-void add_header_samples(ArrayList<short[]> master_sample_list){
-  //purpose: otherwise online decoder gives error
-  double time_for_sync = 0.3; //seconds
-  int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_sync = (int)(time_for_sync * (double)samples_per_second);
-  
-  int amplitude = 32000; //loudness, arbitrary number
-  
-  
-  return;
-  }
 
 void add_vis_bytes(){
   //how to index bytestream to header end and write
@@ -78,20 +70,17 @@ void GBR_to_frequency(color c){
   return;
 }
 
-void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency){
-  double time_for_pixel = 0.0001; //seconds
+void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list){
   int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
-  
   int amplitude = 32000; //loudness, arbitrary number
-  
-  short[] sin_wave = new short[samples_this_pixel]; 
-  short sample;
   
   double time_for_leader = 0.3; //seconds
   int samples_this_leader = (int)(time_for_leader * (double)samples_per_second);  
   double time_for_break = 0.01; //seconds
   int samples_this_break = (int)(time_for_break * (double)samples_per_second);
+  
+  short[] sin_wave = new short[samples_this_leader * 2 + samples_this_break]; 
+  short sample;
   
   for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++){
     sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
@@ -110,6 +99,18 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     sin_wave[leader_idx] = sample;
   }
   master_sample_list.add(sin_wave); //add leader part 2 
+} //create master array for header
+  
+
+void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency){
+  double time_for_pixel = 0.0001; //seconds
+  int samples_per_second = 44100; //CD samples 44100 times per second
+  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
+  
+  int amplitude = 32000; //loudness, arbitrary number
+  
+  short[] sin_wave = new short[samples_this_pixel]; 
+  short sample;
   
   for (int pixel_idx = 0; pixel_idx < pixel_frequency.length; pixel_idx++){ //loop for every pixel
     for (int sample_idx = 0; sample_idx < samples_this_pixel; sample_idx++){ //loop for every sample in pixel
@@ -128,7 +129,9 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     }
     master_sample_list.add(sin_wave); //add horizontal sync
   }
-}
+} //create master array for scanline
+
+
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list){
   /*
