@@ -264,22 +264,25 @@ byte[] get_bytes(short[] master_sample_list) {
 
 byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] scanline_and_sync_bytes){
   byte[] master_byte_stream = new byte[header_bytes.length + VIS_bytes.length + scanline_and_sync_bytes.length];
+  //println("master byte leng: " + master_byte_stream.length);
   
   for (int i = 0; i < master_byte_stream.length; i++){
     int count = 0;
     
-    for (int header_idx = count; header_idx < count + header_bytes.length; header_idx++){
+    for (int header_idx = 0; header_idx <  header_bytes.length; header_idx++){
       master_byte_stream[header_idx] = header_bytes[header_idx];
     }
     count += header_bytes.length;
     
-    for (int VIS_idx = count; VIS_idx < count + VIS_bytes.length; VIS_idx++){
-      master_byte_stream[VIS_idx] = VIS_bytes[VIS_idx];
+    for (int VIS_idx = 0; VIS_idx < VIS_bytes.length; VIS_idx++){
+      //println("master_byte_stream.length: " + master_byte_stream.length);
+      //println("VIS_bytes.length: " + VIS_bytes.length);
+      master_byte_stream[count + VIS_idx] = VIS_bytes[VIS_idx];
     }
     count += VIS_bytes.length;
     
-    for (int scanline_and_sync_idx = count; scanline_and_sync_idx < count + scanline_and_sync_bytes.length; scanline_and_sync_idx++){
-      master_byte_stream[scanline_and_sync_idx] = scanline_and_sync_bytes[scanline_and_sync_idx];
+    for (int scanline_and_sync_idx = 0; scanline_and_sync_idx < scanline_and_sync_bytes.length; scanline_and_sync_idx++){
+      master_byte_stream[count + scanline_and_sync_idx] = scanline_and_sync_bytes[scanline_and_sync_idx];
     }
     count += scanline_and_sync_bytes.length;
   }
