@@ -9,7 +9,7 @@ ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 16;
+int numBands = 8;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
@@ -34,7 +34,11 @@ void draw () {
   } else {
     float[] spec = new float[numBands];
     fft.analyze(spec); //DO MORE RESEARCH
-    println(spec);
+    println("NEW");
+    for (int i = 0; i < numBands; i++) {// Freq = binIndex * sampleRate / (2*numBands)
+       float freq = (i * inputFile.sampleRate()) / (2*numBands);
+       println("Freq: " + freq + "  Amplitude: " + spec[i]);
+    }
     times.add(millis() - startTime);
   }
 }
