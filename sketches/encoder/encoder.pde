@@ -19,6 +19,7 @@ import java.util.Arrays;
 
 void setup() {
   PImage img = loadImage("data/Rem_Wallpaper.jpg");
+  //resize to Martin Size(320, 280)
   int size = img.width * img.height;  //1866240 for this img
 
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
@@ -34,8 +35,8 @@ void setup() {
   create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
   byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes
 
-  append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
-  write_to_wav(bytes);
+  byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
+  write_to_wav(bytestream);
 }
 
 short[] get_vis_bytes() {
@@ -51,7 +52,6 @@ short[] get_vis_bytes() {
    -the parity bit has to make the number of 1 bits even
    */
   int samples_per_second = 44100; //CD samples 44100 times per second
-  int amplitude = 32000; //loudness, arbitrary number
 
   double time_for_vis = 0.03; //seconds
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
@@ -262,8 +262,29 @@ byte[] get_bytes(short[] master_sample_list) {
   return bytes;
 }
 
-void append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] scanline_and_sync_bytes){
-
+byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] scanline_and_sync_bytes){
+  byte[] master_byte_stream = new byte[header_bytes.length + VIS_bytes.length + scanline_and_sync_bytes.length];
+  
+  for (int i = 0; i < master_byte_stream.length; i++){
+    int count = 0;
+    
+    for (int header_idx = count; header_idx < count + header_bytes.length; header_idx++){
+      master_byte_stream[header_idx] = header_bytes[header_idx];
+    }
+    count += header_bytes.length;
+    
+    for (int VIS_idx = count; VIS_idx < count + VIS_bytes.length; VIS_idx++){
+      master_byte_stream[VIS_idx] = VIS_bytes[VIS_idx];
+    }
+    count += VIS_bytes.length;
+    
+    for (int scanline_and_sync_idx = count; scanline_and_sync_idx < count + scanline_and_sync_bytes.length; scanline_and_sync_idx++){
+      master_byte_stream[scanline_and_sync_idx] = scanline_and_sync_bytes[scanline_and_sync_idx];
+    }
+    count += scanline_and_sync_bytes.length;
+  }
+  
+  return master_byte_stream;
 }
 
 
