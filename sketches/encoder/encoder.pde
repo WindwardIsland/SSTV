@@ -38,9 +38,49 @@ void setup() {
 }
 
 void add_vis_bytes(){
-  //how to index bytestream to header end and write
+  /*
+    Add bytes of vis
+    The VIS consists of bits of 30 milliseconds in length. The code starts with a start bit at 1,200 Hz, followed by 7 data bits (LSB first; 1,100 Hz for 1, 1,300 Hz for 0). 
+    An even parity bit follows, then a stop bit at 1,200 Hz. For example, the bits corresponding the decimal numbers 44 or 32 imply that the mode is Martin M1, whereas the 
+    number 60 represents Scottie S1.   
+
+    -bit is not refering to byte, more like a bit of information
+    -freqencies -> binary representation (not literally bytes in wav file)
+    -binary representation -> decimal (7 bits so max is 127), parity bit is not included
+    -the parity bit has to make the number of 1 bits even
+  */
+  int samples_per_second = 44100; //CD samples 44100 times per second
+  int amplitude = 32000; //loudness, arbitrary number
   
+  double time_for_vis = 0.03; //seconds
+  int samples_this_vis = (int)(time_for_vis * (double)samples_per_second); 
+  
+  short[] sin_wave = new short[samples_this_vis * 10]; 
+  short sample;
+ 
+  for (int bit_idx = 0; bit_idx < samples_this_vis; bit_idx++){
+      sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[leader_idx] = sample;
+    }
+  
+  //also count the number of 1 bits
   return ;
+}
+
+void add_one_bit(int samples_this_vis, ){
+  return;
+}
+
+void add_zero_bit(int samples_this_vis, ){
+  return;
+}
+
+void add_start_bit(int samples_this_vis, ){
+  return;
+}
+
+void add_end_bit(int samples_this_vis, ){
+  return;
 }
 
 int[] convert_pixel_to_frequency(PImage img, int[]pixel_to_frequency){
@@ -82,7 +122,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list){
   double time_for_break = 0.01; //seconds
   int samples_this_break = (int)(time_for_break * (double)samples_per_second);
   
-  short[] sin_wave = new short[samples_this_leader * 2 + samples_this_break]; 
+  short[] sin_wave = new short[samples_this_leader * 2 + samples_this_break]; //writing whole array even though not full
   short sample;
   
   for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++){
@@ -137,19 +177,6 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
 
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list){
-  /*
-Add bytes of vis
-The VIS consists of bits of 30 milliseconds in length. The code starts with a start bit at 1,200 Hz, followed by 7 data bits (LSB first; 1,100 Hz for 1, 1,300 Hz for 0). 
-An even parity bit follows, then a stop bit at 1,200 Hz. For example, the bits corresponding the decimal numbers 44 or 32 imply that the mode is Martin M1, whereas the 
-number 60 represents Scottie S1.   
-
-  1 byte + 2 bits: start, 0-7(7 is parity), end
-  30 ms for each bit 
-  
-  Followed
-  */
-  
-  
   ArrayList<Byte> bytes_list = new ArrayList<Byte>(); 
   for (int i = 0; i < master_sample_list.size(); i++){
     for (int j = 0; j < master_sample_list.get(i).length; j++){
