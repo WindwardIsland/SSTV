@@ -59,3 +59,9 @@ Planning how to get frequencies, readme
 30 min: Looking at VIS description and researching binary representation vs byte, purpose of parity bit, and more
 
 30 min: refactoring previous code to enable VIS insertion
+
+### 2026-05-19 - Coding
+
+45 min: Finishing VIS, debugging Array Out of Bounds error, and VIS helper functions
+
+30 min: Rewrote functions to make VIS bytes and other bytes compatible
