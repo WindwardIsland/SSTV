@@ -64,6 +64,7 @@ void add_vis_bytes(){
     }
   
   //also count the number of 1 bits
+  //Martin M1 vis: 00110100, followed by parity bit of 1
   return ;
 }
 
