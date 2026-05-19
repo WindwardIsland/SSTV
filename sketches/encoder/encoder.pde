@@ -21,16 +21,19 @@ void setup() {
   int size = img.width * img.height;  //1866240 for this img
   
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
-  //master sample array for header
-  //convert to bytes
+  create_master_sample_array(master_sample_list); //master sample array for header
+  
+  byte[] header_bytes = get_bytes(master_sample_list); //convert header to bytes
   //write in VIS
-  //master sample array for syncs and scanlines
-  //convert rest to bytes
   
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
-  create_master_sample_array(img, master_sample_list, pixel_frequency); //previously convert_frequency_tosin
-  byte[] bytes = get_bytes(master_sample_list);
+  master_sample_list.clear(); 
+  create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
+  
+  byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes
+  
+  //then append header_bytes, VIS bytes, and scanline_bytes to one bytestream and write it
   write_to_wav(bytes);
 }
 
@@ -70,7 +73,7 @@ void GBR_to_frequency(color c){
   return;
 }
 
-void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list){
+void create_master_sample_array(ArrayList<short[]> master_sample_list){
   int samples_per_second = 44100; //CD samples 44100 times per second
   int amplitude = 32000; //loudness, arbitrary number
   
