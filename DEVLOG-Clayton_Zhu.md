@@ -65,3 +65,12 @@ Planning how to get frequencies, readme
 45 min: Finishing VIS, debugging Array Out of Bounds error, and VIS helper functions
 
 30 min: Rewrote functions to make VIS bytes and other bytes compatible
+
+
+### 2026-05-20 - Coding
+
+10 min: Test if increasing heap mem solves OOM, failed
+
+10 min: Debug print statements, arraylist OOM
+
+10 min: Research using different type of input streams
