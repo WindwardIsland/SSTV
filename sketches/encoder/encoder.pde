@@ -22,6 +22,7 @@ void setup() {
   //resize to Martin Size(320, 280)
   img.resize(320, 256);
   int size = img.width * img.height;  //1866240 for this img
+  println("width: " + img.width + " | height: " + img.height + " | pixel count: " + size);
 
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
   create_master_sample_array(master_sample_list); //master sample array for header
@@ -40,7 +41,7 @@ void setup() {
   create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
   print("created samples for sync and scanlines");
   byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes
-  println("-> converted bytes from scanlines");
+  println("-> converted bytes from scanlines"); //debug stops before this
 
   byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
   println("appended array");
@@ -274,27 +275,10 @@ byte[] get_bytes(short[] master_sample_list) {
 byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] scanline_and_sync_bytes){
   byte[] master_byte_stream = new byte[header_bytes.length + VIS_bytes.length + scanline_and_sync_bytes.length];
   //println("master byte leng: " + master_byte_stream.length);
-  
-  for (int i = 0; i < master_byte_stream.length; i++){
-    int count = 0;
-    
-    for (int header_idx = 0; header_idx <  header_bytes.length; header_idx++){
-      master_byte_stream[header_idx] = header_bytes[header_idx];
-    }
-    count += header_bytes.length;
-    
-    for (int VIS_idx = 0; VIS_idx < VIS_bytes.length; VIS_idx++){
-      //println("master_byte_stream.length: " + master_byte_stream.length);
-      //println("VIS_bytes.length: " + VIS_bytes.length);
-      master_byte_stream[count + VIS_idx] = VIS_bytes[VIS_idx];
-    }
-    count += VIS_bytes.length;
-    
-    for (int scanline_and_sync_idx = 0; scanline_and_sync_idx < scanline_and_sync_bytes.length; scanline_and_sync_idx++){
-      master_byte_stream[count + scanline_and_sync_idx] = scanline_and_sync_bytes[scanline_and_sync_idx];
-    }
-    count += scanline_and_sync_bytes.length;
-  }
+ 
+  System.arraycopy(header_bytes, 0, master_byte_stream, 0, header_bytes.length);
+  System.arraycopy(VIS_bytes, 0, master_byte_stream, header_bytes.length, VIS_bytes.length);
+  System.arraycopy(scanline_and_sync_bytes, 0, master_byte_stream, header_bytes.length + VIS_bytes.length, header_bytes.length);
   
   return master_byte_stream;
 }
