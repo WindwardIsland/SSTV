@@ -2,8 +2,8 @@
 Assumptions encoder is making:
  1. Decoder uses overlapping windows to handle non-continuous signal
  2. Decoder can detect GBR sequentially
- 3. Regular wav file header does not exist
- 4. Decoder can handle larger frequency windows
+ 3. Regular wav file header does not exist/does not matter
+ 4. Decoder can handle larger frequency windows ~40 Hz
  5. Solely for Martin M1
  
  To do:
@@ -20,23 +20,32 @@ import java.util.Arrays;
 void setup() {
   PImage img = loadImage("data/Rem_Wallpaper.jpg");
   //resize to Martin Size(320, 280)
+  img.resize(320, 256);
   int size = img.width * img.height;  //1866240 for this img
 
   ArrayList<short[]> master_sample_list = new ArrayList<>(); //previously app_pixel_sin
   create_master_sample_array(master_sample_list); //master sample array for header
+  print("created samples for header");
   byte[] header_bytes = get_bytes(master_sample_list); //convert header to bytes
-
+  println("-> converted bytes from samples");
+  
   short[] VIS_sample_list = get_vis_bytes();//write in VIS
+  print("created samples for vis");
   byte[] VIS_bytes = get_bytes(VIS_sample_list);
+  println("-> converted bytes from samples");  
 
   int[] pixel_frequency = new int[size];
   convert_pixel_to_frequency(img, pixel_frequency);
   master_sample_list.clear();
   create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
+  print("created samples for sync and scanlines");
   byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes
+  println("-> converted bytes from scanlines");
 
   byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
+  println("appended array");
   write_to_wav(bytestream);
+  println("Successfully wrote bytestream");
 }
 
 short[] get_vis_bytes() {
@@ -196,7 +205,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
 
 
 void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency) {
-  double time_for_pixel = 0.0001; //seconds
+  double time_for_pixel = 0.4576; //seconds = 146/320
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
 
