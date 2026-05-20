@@ -40,10 +40,10 @@ void setup() {
   master_sample_list.clear();
   create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
   print("created samples for sync and scanlines");
-  byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes
+  byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes, ~240 Million sized array -> write line by line
   println("-> converted bytes from scanlines"); //debug stops before this
 
-  byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
+  byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes); 
   println("appended array");
   write_to_wav(bytestream);
   println("Successfully wrote bytestream");
@@ -285,6 +285,9 @@ byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] sca
 
 
 void write_to_wav(byte[] pcm_data) {
+  //must rewrite to not have OOM err but
+  //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
+  
   String filename = "test.wav";
   File sketchpath = new File(dataPath("") + "/" + filename);
 
