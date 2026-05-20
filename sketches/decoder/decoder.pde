@@ -10,37 +10,56 @@ int second = 0;
 int startTime;
 int currSample = 0; 
 int numBands = 8192;
+float[] fileData;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
   frequencies = new ArrayList<>();
-  times = new ArrayList<>();
-  fft = new FFT(this, numBands);
-  fft.input(inputFile);
-  inputFile.play();
-  Sound.volume(0);
-  frameRate(1000);
-  startTime = millis();
+  fileData = new float[inputFile.frames() * inputFile.channels()];
+  println(inputFile.frames());
+  inputFile.read(fileData);
+  fillFreqArr(inputFile.frames());
+  //times = new ArrayList<>();
+  //fft = new FFT(this, numBands);
+  //fft.input(inputFile);
+  //inputFile.play();
+  //Sound.volume(0);
+  //frameRate(1000);
+  //startTime = millis();
 }
-void draw () {
-  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
-    println("Started processing now.");   
-    noLoop();
-    removeLeadingZeros();
-    startTime = times.get(0);
-    //if (!checkHeader()) exit();
-    checkHeader();
-    int VIS = checkVIS();
-  } else {
-    float[] spec = new float[numBands];
-    fft.analyze(spec); //DO MORE RESEARCH
-    frequencies.add(spec);
-    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
-    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
-    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
-    //}
-    times.add(millis() - startTime);
+//Note: 44100 = 1 Sec
+//4410 = 0.1 Sec
+//441 = 0.01 Sec
+//44.1 = 0.001 Sec
+void fillFreqArr(int fileSize) {
+  float newArr[];
+  for (int i = 0; i < fileSize; i += 44) {
+    newArr = new float[44];
+    for (int j = 0; j < 44; j++) {
+      newArr[j] = fileData[(i * 44) + j];      
+    }
   }
+  
 }
+//void draw () {
+//  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
+//    println("Started processing now.");   
+//    noLoop();
+//    removeLeadingZeros();
+//    startTime = times.get(0);
+//    //if (!checkHeader()) exit();
+//    checkHeader();
+//    int VIS = checkVIS();
+//  } else {
+//    float[] spec = new float[numBands];
+//    fft.analyze(spec); //DO MORE RESEARCH
+//    frequencies.add(spec);
+//    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
+//    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
+//    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
+//    //}
+//    times.add(millis() - startTime);
+//  }
+//}
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
   float highestInd = 0;
