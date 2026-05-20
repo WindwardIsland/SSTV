@@ -20,5 +20,15 @@ To Run:
 
 ### Resources/ References:
 
-[Online Decoder](https://sstv-decoder.mathieurenaud.fr/)
-[SSTV comprehensive guide](https://www.scribd.com/document/517522536/Sstv-Handbook )
+[Online Decoder](https://sstv-decoder.mathieurenaud.fr/)  
+
+[SSTV comprehensive guide](https://www.scribd.com/document/517522536/Sstv-Handbook )  
+
+[How to Write to a WAV file](https://forum.processing.org/two/discussion/4339/how-to-save-a-wav-file-using-audiosystem-and-audioinputstream-of-javasound.html)  
+
+[Sampling and freuqnecy visualized](https://stanford.edu/class/cs101/analog-digital-2.html)
+
+[SSTV structure and timings](https://en.wikipedia.org/wiki/Digital_audio), [additional SSTV resources](https://en.wikipedia.org/wiki/WAV)  
+
+[Java Documentation for writing to WAV File](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/AudioSystem.html)  
+
