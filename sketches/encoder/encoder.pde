@@ -41,6 +41,7 @@ void setup() {
   create_master_sample_array(img, master_sample_list, pixel_frequency);//master sample array for syncs and scanlines
   print("created samples for sync and scanlines");
   byte[] scanline_and_sync_bytes = get_bytes(master_sample_list); //convert rest to bytes, ~240 Million sized array -> write line by line
+  
   println("-> converted bytes from scanlines"); //debug stops before this
 
   byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes); 
@@ -249,7 +250,7 @@ byte[] get_bytes(ArrayList<short[]> master_sample_list) {
       bytes_list.add((byte)(master_sample_list.get(i)[j] >> 8));
       bytes_list.add((byte)(master_sample_list.get(i)[j] & 0b11111111));
     }
-  }
+  } //more than 512 Mb?
   //println("Passed ArrayList ckpt"); //failed
 
   byte[] bytes = new byte[bytes_list.size()];
