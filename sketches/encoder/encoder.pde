@@ -241,6 +241,8 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
 
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list) {
+  //println("Passed call ckpt"); //passed
+  
   ArrayList<Byte> bytes_list = new ArrayList<Byte>();
   for (int i = 0; i < master_sample_list.size(); i++) {
     for (int j = 0; j < master_sample_list.get(i).length; j++) {
@@ -248,11 +250,14 @@ byte[] get_bytes(ArrayList<short[]> master_sample_list) {
       bytes_list.add((byte)(master_sample_list.get(i)[j] & 0b11111111));
     }
   }
+  //println("Passed ArrayList ckpt"); //failed
 
   byte[] bytes = new byte[bytes_list.size()];
   for (int i = 0; i < bytes_list.size(); i++) {
     bytes[i] = bytes_list.get(i);
   }
+  
+  //println("Passed byte ckpt"); //failed
 
   return bytes;
 }

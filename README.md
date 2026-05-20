@@ -32,3 +32,4 @@ To Run:
 
 [Java Documentation for writing to WAV File](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/AudioSystem.html)  
 
+[Forum for why chunking bytes array doesn't work](https://forums.oracle.com/ords/apexds/post/sanity-check-converting-bytearrayinputstream-to-an-audioinp-1199)
