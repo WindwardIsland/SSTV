@@ -207,7 +207,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
 
 
 void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency) {
-  double time_for_pixel = 0.4576; //seconds = 146/320
+  double time_for_pixel = 0.0004576; //seconds = 146ms/320
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
 
