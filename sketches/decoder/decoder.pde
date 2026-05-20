@@ -9,7 +9,7 @@ ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 8192;
+int numBands = 16;
 float[] fileData;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
@@ -31,14 +31,21 @@ void setup() {
 //441 = 0.01 Sec
 //44.1 = 0.001 Sec
 void fillFreqArr(int fileSize) {
-  float newArr[];
+  float newArr[] = new float[44];
+  int currTime = 0;
   for (int i = 0; i < fileSize; i += 44) {
+    if (i + 44 > fileSize) break;
     newArr = new float[44];
     for (int j = 0; j < 44; j++) {
-      newArr[j] = fileData[(i * 44) + j];      
+      newArr[j] = fileData[i + j];      
     }
+    float[] spec = new float[numBands];
+    FFT.analyzeSample(newArr,spec);
+    frequencies.add(spec);
+  //  times.add(currTime);
+  //  println("Freq: " + getHighestFreq(spec) + " Time: " + currTime);
+  //  currTime += 0.1;
   }
-  
 }
 //void draw () {
 //  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
