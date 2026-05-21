@@ -80,3 +80,9 @@ Planning how to get frequencies, readme
 20 min: Testing encoded audio against several different encoders and decoders
 
 20 min: Implementing color transmission and debugging wrong decoded image
+
+### 2026-05-21 - Coding
+
+20 min: Reading through code for error
+
+10 min: Rewriting indexing
