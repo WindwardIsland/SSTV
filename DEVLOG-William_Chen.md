@@ -25,5 +25,11 @@ Kept working on decode. Tried for about ~2 hours both in class and ath ome to ge
 ### 2026-05-15
 More work on decode. Added two new functions, one to get the frequency over a period of time and another to get the VIS bytes of the file. Also improved syncronization by changing how I use the startTime variable. Took around 1 hour.
 
-### 2026-05-16
-Switched in function for getting frequency with a fft, and figured out how to get frequencies from there. Doesn't seem like an easy "get highest amplitude" solution would work here though, because audio is layered in complex ways here. Will need to do more research on that.
+### 2026-05-18
+Switched in function for getting frequency with a fft, and figured out how to get frequencies from there. Doesn't seem like an easy "get highest amplitude" solution would work here though, because audio is layered in complex ways here. Will need to do more research on that
+
+### 2026-05-20
+Tried to implement a different method of sampling, but determined it wasn't worth the sacrifice of precision (because that method had a tradeoff of precision for time interval), which I wanted to avoid. I then did some more testing and changed the removeLeadingZeros function a little, though why the output is 1900 for a lot is still a mystery
+
+### 2026-05-21
+Again tried the direct file method of sampling, but interpolated values to get arbitrary precision out of a limited amount of values. Doesn't work correctly though. May just reduce the number of bands in exchange for number of samples if I can't get anything working.

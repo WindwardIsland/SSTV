@@ -2,68 +2,131 @@ import processing.sound.*;
 import java.util.Arrays;
 SoundFile inputFile;
 FFT fft;
-Sound s;
 float currentPos = 0; //in seconds
-ArrayList<float[]> frequencies;
+ArrayList<float[]> frequencyArrs;
+ArrayList<Float> frequencies;
 ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
 int numBands = 2048;
+float[] fileData;
+float[] spec;
 void setup() {
   inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
+  frequencyArrs = new ArrayList<>();
   frequencies = new ArrayList<>();
-  times = new ArrayList<>();
-  fft = new FFT(this, numBands);
-  fft.input(inputFile);
-  inputFile.play();
-  s = new Sound(this);
-  s.volume(0);
-  frameRate(1000);
-  startTime = millis();
+   times = new ArrayList<>();
+  fileData = new float[inputFile.frames() * inputFile.channels()];
+  println(inputFile.frames());
+  inputFile.read(fileData);
+  fillFreqArr(inputFile.frames());
+  //checkHeader();
+  //fft = new FFT(this, numBands);
+  //fft.input(inputFile);
+  //inputFile.play();
+  //Sound.volume(0);
+  //frameRate(1000);
+  //startTime = millis();
+  //spec = new float[numBands];
 }
-void draw () {
-  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
-    println("Started processing now.");   
-    noLoop();
-    removeLeadingZeros();
-    startTime = times.get(0);
-    //if (!checkHeader()) exit();
-    checkHeader();
-    //int VIS = checkVIS();
-  } else {
+//Note: 44100 = 1 Sec
+//4410 = 0.1 Sec
+//441 = 0.01 Sec
+//44.1 = 0.001 Sec
+void fillFreqArr(int numFrames) {
+  float oneMS[] = new float[64];
+  float currTime = 0;
+  for (int i = 0; i < numFrames; i += 44) {
+    if (i + 44 > numFrames) break;
+    inputFile.read(i, oneMS, 0, 44);
+    //println("ORIG");
+    //println(oneMS);
+    float[] stretchCopy = new float[numBands];
+    for (int j = 0; j < numBands; j++) {
+      stretchCopy[j] = oneMS[j / (numBands/44)];
+    }
+    //println("NEW");
+    //println(stretchCopy);
     float[] spec = new float[numBands];
-    fft.analyze(spec); //DO MORE RESEARCH
-    frequencies.add(spec);
-    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
-    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
-    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
-    //}
-    times.add(millis() - startTime);
+    FFT.analyzeSample(stretchCopy,spec);
+    //frequencies.add(spec);
+    //times.add(currTime);
+    println("Freq: " + (getHighestFreq(spec) )+ " Time: " + currTime);
+    currTime += 0.01;
   }
+  
+}
+//void draw () {
+//  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
+//    println("Started processing now.");   
+//    noLoop();
+//    convertFreqs();
+//    removeLeadingZeros();
+//    //startTime = times.get(0);
+//    //if (!checkHeader()) exit();
+//    checkHeader();
+//    int VIS = checkVIS();
+//  } else {
+//    int currTime = millis();
+//    fft.analyze(spec); //DO MORE RESEARCH
+//    frequencies.add(getHighestFreq(spec));
+//    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
+//    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
+//    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
+//    //}
+//    println(frameRate);
+//    times.add(millis() - startTime);
+//    while (1 == 1) {
+//       if (millis() >= currTime + 4)  break;
+//    }
+//  }
+//}
+void convertFreqs() {
+ for (int i = 0; i < frequencyArrs.size(); i++) {
+   //println(frequencyArrs.get(i));
+    frequencies.add(getHighestFreq(frequencyArrs.get(i))); 
+ }
+}
+void printFreqArr() {
+   for (int i = 0; i < frequencies.size(); i++) {
+       println("Frequency: " + frequencies.get(i) + " Time: " + times.get(i));
+       //if (i == 700) break;
+   }
 }
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
   float highestInd = 0;
-  for (int i = 0; i < numBands / 2; i++) {
+  float secondHighest = 0;
+  float secondInd = 0;
+  for (int i = 0; i < numBands; i++) {
     //println(arr[i]);
       if (arr[i] > highestAmp) {
+        secondHighest = highestAmp;
+        secondInd = highestInd;
           highestAmp = arr[i];
           highestInd = i;
       }
   }
-  //println((highestInd * inputFile.sampleRate()) / (2*numBands));
+  if ((highestInd * inputFile.sampleRate()) / (2*numBands) < 500 || (highestInd * inputFile.sampleRate()) / (2*numBands) > 2000) return (secondInd * inputFile.sampleRate()) / (2*numBands);
   return (highestInd * inputFile.sampleRate()) / (2*numBands);
+  //float freq = 0;
+  //for (int i = 0; i < numBands; i++) {
+  //    freq += ((i * inputFile.sampleRate()) / (2*numBands)) * arr[i];
+  //}
+  //return freq;
 }
 void removeLeadingZeros() {
+  //printFreqArr();
+  //exit();
   for (int i = 0; i < frequencies.size(); i++) {
-    if (getHighestFreq(frequencies.get(i)) == 0.0 || getHighestFreq(frequencies.get(i)) == 440.0) {
+    if (frequencies.get(i) > 1500 && frequencies.get(i) < 2500) {
       //println(getHighestFreq(frequencies.get(i)));
-       frequencies.remove(i);
-       times.remove(i);
-       i--;
+       break;
     } else {
-      break;
+      frequencies.remove(i);
+      times.remove(i);
+      i--;
     }
   }
 }
@@ -72,9 +135,9 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
   float avgFreq = 0;
   int numAdd = 0;
   while (times.get(startSample) < amountTime + currTime) {
-    //println("Freq: " + frequencies.get(startSample) + " Time: " + (times.get(startSample)));
+    //println(" Time: " + (times.get(startSample)));
      numAdd++;
-     avgFreq += getHighestFreq(frequencies.get(startSample));
+     avgFreq += frequencies.get(startSample);
      startSample++;
      if (useCurrSample) currSample++;
   }
@@ -84,11 +147,11 @@ float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCur
 }
 int checkVIS() {
   int VIS = 0;
-  float startBit = getAvgFreq(30, currSample, times.get(currSample), true);
+  float startBit = getAvgFreq(30, currSample, times.get(currSample), false);
   println(startBit);
   for (int i = 0; i < 8; i++) {
      float freq = getAvgFreq(30, currSample, times.get(currSample), true);
-     println("VIS Bit " + (i + 1) + " Freq: " + freq);
+     println("VIS Bit " + i  + " Freq: " + freq);
   }
   return 0;
 }
