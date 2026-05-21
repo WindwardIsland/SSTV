@@ -76,3 +76,7 @@ Planning how to get frequencies, readme
 10 min: Research using different type of input streams
 
 20 min: Tried garbage cleaning before OOM error
+
+20 min: Testing encoded audio against several different encoders and decoders
+
+20 min: Implementing color transmission and debugging wrong decoded image
