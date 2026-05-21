@@ -163,14 +163,28 @@ int grayscale_to_frequency(int gray) {
   return frequency;
 }
 
-void GBR_to_frequency(color c) {
+int green_to_frequency(color c) {
+  int green = (int)green(c);
   //[SYNC][GGG...][BBB...][RRR...][SYNC]
   //Must change time_per_pixel to 0.457 ms
   //also change sync to 0.4862 ms
   //grayscale but 3x
+  int frequency  = (int)(1500 + ((float)green/255.0) * (2300-1500));
+  return frequency;   //Decoder's job to use timings (from mode) to figure out where colors start and end
+}
 
-  //Decoder's job to use timings (from mode) to figure out where colors start and end
-  return;
+int blue_to_frequency(color c) {
+  int blue = (int)blue(c);
+  
+  int frequency = (int)(1500 + ((float)blue/255.0) * (2300-1500));
+  return frequency;
+}
+
+int red_to_frequency(color c) {
+  int red = (int)red(c);
+  
+  int frequency = (int)(1500 + ((float)red/255.0) * (2300-1500));
+  return frequency;
 }
 
 void create_master_sample_array(ArrayList<short[]> master_sample_list) {
@@ -206,7 +220,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
 } //create master array for header
 
 
-void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] pixel_frequency) {
+void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] green_frequency, int[] blue_frequency, int[] red_frequency) {
   double time_for_pixel = 0.0004576; //seconds = 146ms/320
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
@@ -216,22 +230,34 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
 
   int amplitude = 32000; //loudness, arbitrary number
 
-  short[] sin_wave = new short[samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync];
+  short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync];
   short sample;
   int count = 0;
 
-  for (int pixel_idx = 0; pixel_idx < pixel_frequency.length; pixel_idx++) { //loop for every pixel
+  for (int pixel_idx = 0; pixel_idx < green_frequency.length; pixel_idx++) { //loop for every pixel
     if (pixel_idx % img.width == 0) {
       for (int sample_idx = count; sample_idx < count + samples_for_sync; sample_idx++) { //loop for every sample in sync
         sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
         sin_wave[sample_idx] = sample;
       }
       count += samples_for_sync;
-    }
+    } //sync pulse
 
 
     for (int sample_idx = count; sample_idx < count + samples_this_pixel; sample_idx++) { //loop for every sample in pixel
-      sample = (short)(amplitude * sin(2 * PI * pixel_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(2 * PI * green_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx] = sample;
+    } //pix
+    count += samples_this_pixel;
+    
+    for (int sample_idx = count; sample_idx < count + samples_this_pixel; sample_idx++) { //loop for every sample in pixel
+      sample = (short)(amplitude * sin(2 * PI * blue_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx] = sample;
+    }
+    count += samples_this_pixel;
+    
+    for (int sample_idx = count; sample_idx < count + samples_this_pixel; sample_idx++) { //loop for every sample in pixel
+      sample = (short)(amplitude * sin(2 * PI * red_frequency[pixel_idx] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx] = sample;
     }
     count += samples_this_pixel;
@@ -284,7 +310,7 @@ byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] sca
  
   System.arraycopy(header_bytes, 0, master_byte_stream, 0, header_bytes.length);
   System.arraycopy(VIS_bytes, 0, master_byte_stream, header_bytes.length, VIS_bytes.length);
-  System.arraycopy(scanline_and_sync_bytes, 0, master_byte_stream, header_bytes.length + VIS_bytes.length, header_bytes.length);
+  System.arraycopy(scanline_and_sync_bytes, 0, master_byte_stream, header_bytes.length + VIS_bytes.length, scanline_and_sync_bytes.length);
   
   return master_byte_stream;
 }
