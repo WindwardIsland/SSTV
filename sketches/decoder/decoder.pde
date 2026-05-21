@@ -39,7 +39,7 @@ void fillFreqArr(int numFrames) {
   float currTime = 0;
   for (int i = 0; i < numFrames; i += 44) {
     if (i + 44 > numFrames) break;
-    inputFile.read(i, oneMS, 0, 64);
+    inputFile.read(i, oneMS, 0, 44);
     //println("ORIG");
     //println(oneMS);
     float[] stretchCopy = new float[numBands];
@@ -52,7 +52,7 @@ void fillFreqArr(int numFrames) {
     FFT.analyzeSample(stretchCopy,spec);
     //frequencies.add(spec);
     //times.add(currTime);
-    println("Freq: " + (getHighestFreq(spec) * (numBands/44.0))+ " Time: " + currTime);
+    println("Freq: " + (getHighestFreq(spec) )+ " Time: " + currTime);
     currTime += 0.01;
   }
   
@@ -95,26 +95,26 @@ void printFreqArr() {
    }
 }
 float getHighestFreq (float[] arr) {
-  //float highestAmp = 0;
-  //float highestInd = 0;
-  //float secondHighest = 0;
-  //float secondInd = 0;
-  //for (int i = 0; i < numBands; i++) {
-  //  //println(arr[i]);
-  //    if (arr[i] > highestAmp) {
-  //      secondHighest = highestAmp;
-  //      secondInd = highestInd;
-  //        highestAmp = arr[i];
-  //        highestInd = i;
-  //    }
-  //}
-  //if ((highestInd * inputFile.sampleRate()) / (2*numBands) < 500 || (highestInd * inputFile.sampleRate()) / (2*numBands) > 2000) return (secondInd * inputFile.sampleRate()) / (2*numBands);
-  //return (highestInd * inputFile.sampleRate()) / (2*numBands);
-  float freq = 0;
+  float highestAmp = 0;
+  float highestInd = 0;
+  float secondHighest = 0;
+  float secondInd = 0;
   for (int i = 0; i < numBands; i++) {
-      freq += ((i * inputFile.sampleRate()) / (2*numBands)) * arr[i];
+    //println(arr[i]);
+      if (arr[i] > highestAmp) {
+        secondHighest = highestAmp;
+        secondInd = highestInd;
+          highestAmp = arr[i];
+          highestInd = i;
+      }
   }
-  return freq;
+  if ((highestInd * inputFile.sampleRate()) / (2*numBands) < 500 || (highestInd * inputFile.sampleRate()) / (2*numBands) > 2000) return (secondInd * inputFile.sampleRate()) / (2*numBands);
+  return (highestInd * inputFile.sampleRate()) / (2*numBands);
+  //float freq = 0;
+  //for (int i = 0; i < numBands; i++) {
+  //    freq += ((i * inputFile.sampleRate()) / (2*numBands)) * arr[i];
+  //}
+  //return freq;
 }
 void removeLeadingZeros() {
   //printFreqArr();
