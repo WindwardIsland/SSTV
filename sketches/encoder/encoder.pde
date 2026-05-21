@@ -218,7 +218,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
 
-  double time_for_sync = 0.146; //146 ms
+  double time_for_sync = 0.004862; //146 ms
   int samples_for_sync = (int)(time_for_sync * (double)samples_per_second);
 
   int amplitude = 32000; //loudness, arbitrary number
