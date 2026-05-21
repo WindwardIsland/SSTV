@@ -20,16 +20,21 @@ To Run:
 
 ### Resources/ References:
 
-[Online Decoder](https://sstv-decoder.mathieurenaud.fr/)  
+1. List of online decoders and encoders:
 
-[SSTV comprehensive guide](https://www.scribd.com/document/517522536/Sstv-Handbook )  
+- [Online Decoder](https://sstv-decoder.mathieurenaud.fr/): Decoder only, tends to only make outlines of image no matter color encoding
+- [Online Decoder and Encoder](https://sstv.bashige.com/): Deocder and Encoder, encoded audio only really works with self, decodes works great for self
+- [Online Decoder](https://decipher.wiki/sstv): Decoder only, encodes ok if audio is encoded using above but works fantastically with [this encoder](https://ckegel.github.io/Web-SSTV/encode.html)
+- [Online Decoder](https://mrtesssyes.github.io/): Decoder and Encoder, encodes and decodes not very well but widely accepted
 
-[How to Write to a WAV file](https://forum.processing.org/two/discussion/4339/how-to-save-a-wav-file-using-audiosystem-and-audioinputstream-of-javasound.html)  
+2. [SSTV comprehensive guide](https://www.scribd.com/document/517522536/Sstv-Handbook )  
 
-[Sampling and freuqnecy visualized](https://stanford.edu/class/cs101/analog-digital-2.html)
+3. [How to Write to a WAV file](https://forum.processing.org/two/discussion/4339/how-to-save-a-wav-file-using-audiosystem-and-audioinputstream-of-javasound.html)  
 
-[SSTV structure and timings](https://en.wikipedia.org/wiki/Digital_audio), [additional SSTV resources](https://en.wikipedia.org/wiki/WAV)  
+4. [Sampling and freuqnecy visualized](https://stanford.edu/class/cs101/analog-digital-2.html)
 
-[Java Documentation for writing to WAV File](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/AudioSystem.html)  
+5. [SSTV structure and timings](https://en.wikipedia.org/wiki/Digital_audio), [additional SSTV resources](https://en.wikipedia.org/wiki/WAV)  
 
-[Forum for why chunking bytes array doesn't work](https://forums.oracle.com/ords/apexds/post/sanity-check-converting-bytearrayinputstream-to-an-audioinp-1199)
+6. [Java Documentation for writing to WAV File](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/AudioSystem.html)  
+
+7. [Forum for why chunking bytes array doesn't work](https://forums.oracle.com/ords/apexds/post/sanity-check-converting-bytearrayinputstream-to-an-audioinp-1199)
