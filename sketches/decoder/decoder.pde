@@ -1,5 +1,6 @@
 import processing.sound.*;
 import java.util.Arrays;
+
 SoundFile inputFile;
 FFT fft;
 float currentPos = 0; //in seconds
@@ -12,11 +13,28 @@ int currSample = 0;
 int numBands = 2048;
 float[] fileData;
 float[] spec;
+
+//default argument values:
+String INPUTFILENAME = "input.wav";
+String OUTPUTFILENAME = "decoded.png";
+
 void setup() {
-  inputFile = new SoundFile(this, "testShort.wav"); //Change test later to actually use names.
+  size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
+  
+  if (args == null) {
+    println("no arguments provided");
+    println("SSTV decoder flags: --input INPUTFILENAME --output OUTPUTFILENAME");
+    return;
+  }
+  if (!parseArgs()) {
+    println("Parsing argument error;");
+    return;
+  }
+  
+  inputFile = new SoundFile(this, INPUTFILENAME); //Change test later to actually use names.
   frequencyArrs = new ArrayList<>();
   frequencies = new ArrayList<>();
-   times = new ArrayList<>();
+  times = new ArrayList<>();
   fileData = new float[inputFile.frames() * inputFile.channels()];
   println(inputFile.frames());
   inputFile.read(fileData);
@@ -30,6 +48,7 @@ void setup() {
   //startTime = millis();
   //spec = new float[numBands];
 }
+
 //Note: 44100 = 1 Sec
 //4410 = 0.1 Sec
 //441 = 0.01 Sec
@@ -161,4 +180,28 @@ boolean checkHeader() {
   float avgH2 = getAvgFreq(300, currSample, times.get(currSample), true);//Third Peak
   println(avgH1 + " " + avgMid + " " + avgH2);
   return false;
+}
+
+boolean parseArgs() {
+  String debug = "";
+  if (args != null) {
+    for (int i = 0; i < args.length; i++) {
+      debug = args[i];
+      try {
+        if (args[i].equals("--input")) {
+          INPUTFILENAME=args[i+1];
+        }
+
+        if (args[i].equals("--output")) {
+          OUTPUTFILENAME=args[i+1];
+        }
+      }
+      catch(ArrayIndexOutOfBoundsException e) {
+        println("Argument flag expected a second part, "+debug+" required mode afterwards.");
+        //e.printStackTrace();//for debugging
+        exit();
+      }
+    }
+  }
+  return true;
 }
