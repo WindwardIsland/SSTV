@@ -62,13 +62,28 @@ Regarding saving the frequencies:
         - Wrap the line in an `AudioInputStream` and use `AudioSystem.write()` to save the incoming bytes into a .wav file
         - Basically, we output the device to a sound card on Linux, the Processing program takes the sound card as audio input, and then that can output the audio to a .wav file
 
+### Decoding
+
+For decoding, we will have to do three things: *take frequencies*, *identifiy scanlines*, and *turn frequencies into image data*. For eacn of these steps, we will do something distinctly different.
+
+For the first step, we intend to sample the audio file through using the Processing PitchDetector. This will be done through running the PitchDetector at a constant 1000 sample/second rate through the draw() function and frameRate(). At the end, there should be an array of frequencies, which can be used for the next step.
+
+For identifying scanlines, one can just loop through the frequency array, looking for scanlines which appear as a 1200 Hz signal flanked by other signals. These should be relatively easy to find, as one can just loop through the frequency array to find it.
+
+From there, the third step, turning frequencies into data, should not relatively be too difficult, as each scanline can be broken up into a series of frequencies one after another, which are themselves the values of the colors for each pixel of the image. If those are extracted, then combining them should re-create the image. 
+
 # Intended pacing:
 
-Timeline not updated yet, but here's what we're thinking:
+## Timeline:
+- **2026-05-24 (Sunday)**: *At the very least*, we plan to have **all** our code completed - this includes the **SSTV encoder and decoder** (+ spectrogram if time to spare) (not guaranteed to be debugged though)
+- **2026-05-25 (Monday)**: We plan to have our video presentation recorded and edited
+- **2026-05-26 (Tuesday)**: Video presentation uploaded and final versions of code (debugged) committed by deadline
+These can be subject to change, depending on how we're doing with progress.
+
 - Encoding: Clayton
     - Header/VIS
     - WAV header + resizing image to meet SSTV guidelines
     - Converting from grayscale to color
     - Sync pulses (horizontal/vertical)
-- Decoding: William
-- Spectrogram: Matthew
+- Decoding: William/Matthew
+- Spectrogram: Matthew (done only if we have time)
