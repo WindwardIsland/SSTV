@@ -85,4 +85,6 @@ Planning how to get frequencies, readme
 
 20 min: Reading through code for error
 
-10 min: Rewriting indexing
+10 min: Rewriting indexing  
+
+30 min: View encoded SSTV audio files through audacity
