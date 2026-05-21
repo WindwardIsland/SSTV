@@ -35,3 +35,6 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-19 - More FFT + spectrogram research + initial setup
 - ~25 min: More research on FFT and spectrograms + copied over decoder setup to spectrogram since similar
+
+### 2026-05-21 - Update proposal, progress on spectrogram + decoder
+- ~15 min: Negotiate planning with other team members and decided that spectrogram is an added bonus if time permits; updated proposal to reflect new tasks for members
