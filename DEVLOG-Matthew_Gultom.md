@@ -25,8 +25,8 @@ This document must be updated daily every time you finish a work session.
 - ~10 min: Updated members' tasks in proposal
 
 ### 2026-05-15 - Encoding + proposal
-- ~25 min: Worked on header function for encoding and overloaded convert_frequency_to_sin function (although still not understanding what the individual variables mean)
-- ~10 min: Included more tasks for each member (regarding encoding) in PROPOSAL.md file
+- ~25 min: Worked on header function for encoding and overloaded `convert_frequency_to_sin` function (although still not understanding what the individual variables mean)
+- ~10 min: Included more tasks for each member (regarding encoding) in `PROPOSAL.md` file
 - ~25 min: Researched and tried to understand how to specifically convert frequencies to sine waves (to be outputted to a .wav file), which is needed for the header/leader tones
 
 ### 2026-05-18 - Research + spectrogram
@@ -38,3 +38,4 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-21 - Update proposal, progress on spectrogram + decoder
 - ~15 min: Negotiate planning with other team members and decided that spectrogram is an added bonus if time permits; updated proposal to reflect new tasks for members
+- ~25 min: Updated decoder code with modified `parseArgs` fxn (as well as args-related code) taken from `image_processing` CW to handle arguments (`--input` for input .wav file and `--output` for specified file name for decoded image)
