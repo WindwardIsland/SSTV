@@ -312,7 +312,7 @@ void write_to_wav(byte[] pcm_data) {
   //must rewrite to not have OOM err but
   //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
 
-  String filename = "test.wav";
+  String filename = "post_color_test.wav";
   File sketchpath = new File(dataPath("") + "/" + filename);
 
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
