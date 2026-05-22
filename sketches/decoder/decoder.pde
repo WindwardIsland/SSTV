@@ -18,6 +18,7 @@ float[] spec;
 String INPUTFILENAME = "input.wav";
 String OUTPUTFILENAME = "decoded.png";
 
+PImage output;
 void setup() {
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
   
@@ -47,9 +48,12 @@ void setup() {
   if (vis != 44) {
    println("Unsupported format. We support only Martin 2"); 
   }
-  
-  
-  
+  //Martin M2 Format:
+  // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
+  output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
+  output.loadPixels();
+  processScanLines();
+    
   //Note: This code is old, will possibly be removed
   //fft = new FFT(this, numBands);
   //fft.input(inputFile);
@@ -99,11 +103,17 @@ void fillFreqArr(int numFrames) {
   //  currTime += 0.001;
   //}
 }
-void printFreqArr() {
-   for (int i = 0; i < frequencies.size(); i++) {
-       println("Frequency: " + frequencies.get(i) + " Time: " + times.get(i));
-       //if (i == 700) break;
-   }
+void processScanLines() {
+  int currPixel = 0;
+    while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
+      
+      float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Checks for Sync Freq
+      for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
+        for (int j = 0; j < 160; j++) {
+          pixels[(currPixel * 160) + j]
+        }
+      }
+    }
 }
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
@@ -141,7 +151,7 @@ void removeLeadingZeros() {
     }
   }
 }
-float getAvgFreq(int amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
+float getAvgFreq(float amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
   //println("New one");
   float avgFreq = 0;
   int numAdd = 0;
