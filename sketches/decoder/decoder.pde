@@ -10,7 +10,7 @@ ArrayList<Integer> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 2048;
+int numBands = 512;
 float[] fileData;
 float[] spec;
 
@@ -39,7 +39,13 @@ void setup() {
   println(inputFile.frames());
   inputFile.read(fileData);
   fillFreqArr(inputFile.frames());
-  //checkHeader();
+  removeLeadingZeros();
+  if (!checkHeader()) {
+     println("Error. No headers found");
+  }
+  
+  
+  //Note: This code is old, will possibly be removed
   //fft = new FFT(this, numBands);
   //fft.input(inputFile);
   //inputFile.play();
@@ -54,53 +60,37 @@ void setup() {
 //441 = 0.01 Sec
 //44.1 = 0.001 Sec
 void fillFreqArr(int numFrames) {
-  float oneMS[] = new float[64];
+  //float[] sample = new float[numBands];
   float currTime = 0;
-  for (int i = 0; i < numFrames; i += 44) {
-    if (i + 44 > numFrames) break;
-    inputFile.read(i, oneMS, 0, 44);
-    //println("ORIG");
-    //println(oneMS);
-    float[] stretchCopy = new float[numBands];
+  for (int i = 0; i < numFrames; i += numBands) {
+    if (i + numBands > numFrames) break;
+    float[] newArr = new float[numBands];
     for (int j = 0; j < numBands; j++) {
-      stretchCopy[j] = oneMS[j / (numBands/44)];
+      newArr[j] = fileData[i + j];      
     }
-    //println("NEW");
-    //println(stretchCopy);
     float[] spec = new float[numBands];
-    FFT.analyzeSample(stretchCopy,spec);
-    //frequencies.add(spec);
-    //times.add(currTime);
-    println("Freq: " + (getHighestFreq(spec) )+ " Time: " + currTime);
-    currTime += 0.01;
+    FFT.analyzeSample(newArr,spec);
+    println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
+    currTime += 1 / (44100.0 / numBands) * 1000;
   }
-  
+  //Old code: takes one ms and stretches it out for extra data. May just remove.
+    //float oneMS[] = new float[64];
+  //float currTime = 0;
+  //for (int i = 0; i < numFrames; i += 44) {
+  //  if (i + 44 > numFrames) break;
+  //  inputFile.read(i, oneMS, 0, 44);
+  //  float[] stretchCopy = new float[numBands];
+  //  for (int j = 0; j < numBands; j++) {
+  //    stretchCopy[j] = oneMS[j / (numBands/44)];
+  //  }
+  //  float[] spec = new float[numBands];
+  //  FFT.analyzeSample(stretchCopy,spec);
+  //  //frequencies.add(spec);
+  //  //times.add(currTime);
+  //  println("Freq: " + (getHighestFreq(spec) * (numBands/44))+ " Time: " + currTime);
+  //  currTime += 0.001;
+  //}
 }
-//void draw () {
-//  if (inputFile.percent() == 0.0 && !inputFile.isPlaying() && millis() >= startTime + 610) {
-//    println("Started processing now.");   
-//    noLoop();
-//    convertFreqs();
-//    removeLeadingZeros();
-//    //startTime = times.get(0);
-//    //if (!checkHeader()) exit();
-//    checkHeader();
-//    int VIS = checkVIS();
-//  } else {
-//    int currTime = millis();
-//    fft.analyze(spec); //DO MORE RESEARCH
-//    frequencies.add(getHighestFreq(spec));
-//    //for (int i = 0; i < numBands / 2; i++) {// Freq = binIndex * sampleRate / (2*numBands)
-//    //   float freq = (i * inputFile.sampleRate()) / (2*numBands);
-//    //   println("Freq: " + freq + "  Amplitude: " + spec[i] + " Time: " + (millis() - startTime));
-//    //}
-//    println(frameRate);
-//    times.add(millis() - startTime);
-//    while (1 == 1) {
-//       if (millis() >= currTime + 4)  break;
-//    }
-//  }
-//}
 void convertFreqs() {
  for (int i = 0; i < frequencyArrs.size(); i++) {
    //println(frequencyArrs.get(i));
@@ -139,7 +129,7 @@ void removeLeadingZeros() {
   //printFreqArr();
   //exit();
   for (int i = 0; i < frequencies.size(); i++) {
-    if (frequencies.get(i) > 1500 && frequencies.get(i) < 2500) {
+    if (frequencies.get(i) > 500 && frequencies.get(i) < 2000) {
       //println(getHighestFreq(frequencies.get(i)));
        break;
     } else {
