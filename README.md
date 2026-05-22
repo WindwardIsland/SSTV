@@ -38,3 +38,5 @@ To Run:
 6. [Java Documentation for writing to WAV File](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/AudioSystem.html)  
 
 7. [Forum for why chunking bytes array doesn't work](https://forums.oracle.com/ords/apexds/post/sanity-check-converting-bytearrayinputstream-to-an-audioinp-1199)
+
+8. [Sync Porch component](https://bruxy.regnet.cz/web/hamradio/EN/a-look-into-sstv-mode)
