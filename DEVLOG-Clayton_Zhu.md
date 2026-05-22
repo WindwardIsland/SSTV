@@ -88,3 +88,6 @@ Planning how to get frequencies, readme
 10 min: Rewriting indexing  
 
 30 min: View encoded SSTV audio files through audacity
+
+60 min: Using MMSSTV and VB Cable to get baseline decoder, legacy software conflicts with hardware, learning MMSSTV template and stats
+

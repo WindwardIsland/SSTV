@@ -9,7 +9,7 @@ Assumptions encoder is making:
 Testing procedure:
   1. Find error via code or visual 
   2. Test for online decoders
-  3. Test with .mmv and MMSSTV
+  3. Test with MMSSTV by playing audio through VB-Cable //MMSSTV not working
 
  */
 
