@@ -91,3 +91,6 @@ Planning how to get frequencies, readme
 
 60 min: Using MMSSTV and VB Cable to get baseline decoder, legacy software conflicts with hardware, learning MMSSTV template and stats
 
+### 2026-05-22 - Testing
+
+20 min: Testing decoder with cases such as less amplitude and more samples to debug only left side of decoded working
