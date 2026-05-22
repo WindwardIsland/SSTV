@@ -6,7 +6,7 @@ FFT fft;
 float currentPos = 0; //in seconds
 ArrayList<float[]> frequencyArrs;
 ArrayList<Float> frequencies;
-ArrayList<Integer> times;
+ArrayList<Float> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
@@ -43,6 +43,11 @@ void setup() {
   if (!checkHeader()) {
      println("Error. No headers found");
   }
+  int vis = checkVIS();
+  if (vis != 44) {
+   println("Unsupported format. We support only Martin 2"); 
+  }
+  
   
   
   //Note: This code is old, will possibly be removed
@@ -60,6 +65,7 @@ void setup() {
 //441 = 0.01 Sec
 //44.1 = 0.001 Sec
 void fillFreqArr(int numFrames) {
+  //PLACEHOLDER CODE. WILL CHANGE LATER BECAUSE THIS DOESN't WORK
   //float[] sample = new float[numBands];
   float currTime = 0;
   for (int i = 0; i < numFrames; i += numBands) {
@@ -71,6 +77,8 @@ void fillFreqArr(int numFrames) {
     float[] spec = new float[numBands];
     FFT.analyzeSample(newArr,spec);
     println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
+    frequencies.add(getHighestFreq(spec));
+    times.add(currTime);
     currTime += 1 / (44100.0 / numBands) * 1000;
   }
   //Old code: takes one ms and stretches it out for extra data. May just remove.
@@ -90,12 +98,6 @@ void fillFreqArr(int numFrames) {
   //  println("Freq: " + (getHighestFreq(spec) * (numBands/44))+ " Time: " + currTime);
   //  currTime += 0.001;
   //}
-}
-void convertFreqs() {
- for (int i = 0; i < frequencyArrs.size(); i++) {
-   //println(frequencyArrs.get(i));
-    frequencies.add(getHighestFreq(frequencyArrs.get(i))); 
- }
 }
 void printFreqArr() {
    for (int i = 0; i < frequencies.size(); i++) {
