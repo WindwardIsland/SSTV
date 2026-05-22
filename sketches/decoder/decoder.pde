@@ -10,7 +10,7 @@ ArrayList<Float> times;
 int second = 0;
 int startTime;
 int currSample = 0; 
-int numBands = 512;
+int numBands = 2048;
 float[] fileData;
 float[] spec;
 
@@ -71,37 +71,35 @@ void setup() {
 void fillFreqArr(int numFrames) {
   //PLACEHOLDER CODE. WILL CHANGE LATER BECAUSE THIS DOESN't WORK
   //float[] sample = new float[numBands];
-  float currTime = 0;
-  for (int i = 0; i < numFrames; i += numBands) {
-    if (i + numBands > numFrames) break;
-    float[] newArr = new float[numBands];
-    for (int j = 0; j < numBands; j++) {
-      newArr[j] = fileData[i + j];      
-    }
-    float[] spec = new float[numBands];
-    FFT.analyzeSample(newArr,spec);
-    println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
-    frequencies.add(getHighestFreq(spec));
-    times.add(currTime);
-    currTime += 1 / (44100.0 / numBands) * 1000;
-  }
-  //Old code: takes one ms and stretches it out for extra data. May just remove.
-    //float oneMS[] = new float[64];
   //float currTime = 0;
-  //for (int i = 0; i < numFrames; i += 44) {
-  //  if (i + 44 > numFrames) break;
-  //  inputFile.read(i, oneMS, 0, 44);
-  //  float[] stretchCopy = new float[numBands];
+  //for (int i = 0; i < numFrames; i += numBands) {
+  //  if (i + numBands > numFrames) break;
+  //  float[] newArr = new float[numBands];
   //  for (int j = 0; j < numBands; j++) {
-  //    stretchCopy[j] = oneMS[j / (numBands/44)];
+  //    newArr[j] = fileData[i + j];      
   //  }
   //  float[] spec = new float[numBands];
-  //  FFT.analyzeSample(stretchCopy,spec);
-  //  //frequencies.add(spec);
-  //  //times.add(currTime);
-  //  println("Freq: " + (getHighestFreq(spec) * (numBands/44))+ " Time: " + currTime);
-  //  currTime += 0.001;
+  //  FFT.analyzeSample(newArr,spec);
+  //  println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
+  //  frequencies.add(getHighestFreq(spec));
+  //  times.add(currTime);
+  //  currTime += 1 / (44100.0 / numBands) * 1000;
   //}
+  //Old code: takes one ms and stretches it out for extra data. May just remove.
+    float oneMS[] = new float[numBands];
+  float currTime = 0;
+  for (int i = 0; i < numFrames; i += 1) {
+    if (i + numBands > numFrames) break;
+    inputFile.read(i, oneMS, 0, numBands);
+    float[] stretchCopy = new float[numBands];
+    for (int j = 0; j < numBands; j++) {
+      stretchCopy[j] = fileData[i + j];
+    }
+    float[] spec = new float[numBands];
+    FFT.analyzeSample(stretchCopy,spec);
+    println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
+    currTime += (1 / 44100.0) * 1000.0;
+  }
 }
 
 void processScanLines() {
