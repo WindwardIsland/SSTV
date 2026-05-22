@@ -210,7 +210,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
   }
   count += samples_this_break; //add break
 
-  for (int leader_idx = 0; leader_idx < samples_this_break; leader_idx++) {
+  for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++) {
     sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[leader_idx + count] = sample;
   }
@@ -241,19 +241,19 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     count += samples_for_sync;
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * green_frequency[row * img.height + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(2 * PI * green_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     } //green
     count += samples_this_pixel * img.width;
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * blue_frequency[row * img.height + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(2 * PI * blue_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     } //blue
     count += samples_this_pixel * img.width;
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * red_frequency[row * img.height + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(2 * PI * red_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     } //red
     count += samples_this_pixel * img.width;
