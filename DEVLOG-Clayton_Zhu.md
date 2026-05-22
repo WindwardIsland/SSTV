@@ -94,3 +94,6 @@ Planning how to get frequencies, readme
 ### 2026-05-22 - Testing
 
 20 min: Testing decoder with cases such as less amplitude and more samples to debug only left side of decoded working
+
+40 min: Debugging encoder by looking at porch vs porchless in audacity, and testing with decoders
+
