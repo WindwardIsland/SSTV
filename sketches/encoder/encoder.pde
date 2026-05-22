@@ -185,7 +185,7 @@ int red_to_frequency(int red) {
   return frequency;
 }
 
-void create_master_sample_array(ArrayList<short[]> master_sample_list) {
+void create_master_sample_array(ArrayList<short[]> master_sample_list) {  
   int samples_per_second = 44100; //CD samples 44100 times per second
   int amplitude = 32000; //loudness, arbitrary number
 
@@ -219,7 +219,14 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
 
 
 void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_list, int[] green_frequency, int[] blue_frequency, int[] red_frequency) {
-  double time_for_pixel = 0.0004576; //seconds = 146ms/320
+  /*
+  Towards the start of each scanline, the image is reconstructed
+  but gets worse as it progresses through the scanline
+    
+  */
+  
+  
+  double time_for_pixel = 0.0004576; //seconds = 146ms/320, more samples per pixel does not help
   int samples_per_second = 44100; //CD samples 44100 times per second
   int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
 
@@ -230,7 +237,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   int samples_for_sync_porch = (int)(time_for_sync_porch * (double)samples_per_second);
 
 
-  int amplitude = 32000; //loudness, arbitrary number
+  int amplitude = 16000; //loudness, arbitrary number
 
   short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync + img.height * 4 * samples_for_sync_porch];
   short sample;
@@ -287,7 +294,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     count += samples_for_sync_porch;
   }
   
-  master_sample_list.add(sin_wave); //add 1 sync + image scanline
+  master_sample_list.add(sin_wave); //add 1 sync + image scanline + 4 porch/separator
 } //create master array for scanline
 
 
@@ -345,7 +352,7 @@ void write_to_wav(byte[] pcm_data) {
   //must rewrite to not have OOM err but
   //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
 
-  String filename = "porch_pulses_test.wav";
+  String filename = "base.wav";
   File sketchpath = new File(dataPath("") + "/" + filename);
 
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
