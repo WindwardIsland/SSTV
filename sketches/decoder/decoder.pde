@@ -53,7 +53,7 @@ void setup() {
   output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
   output.loadPixels();
   processScanLines();
-    
+  output.updatePixels();
   //Note: This code is old, will possibly be removed
   //fft = new FFT(this, numBands);
   //fft.input(inputFile);
@@ -103,18 +103,26 @@ void fillFreqArr(int numFrames) {
   //  currTime += 0.001;
   //}
 }
+
 void processScanLines() {
+  //Martin M2 Format:
+  // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
   int currPixel = 0;
     while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
-      
-      float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Checks for Sync Freq
+      float[] colors = new float[160 * 3];
+      float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Advances past the Sync Freq
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
         for (int j = 0; j < 160; j++) {
-          pixels[(currPixel * 160) + j]
+          colors[j * (i * 160)] = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
         }
+      }
+      for (int i = 0; i < 160; i++) {
+        output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
+        currPixel++;
       }
     }
 }
+
 float getHighestFreq (float[] arr) {
   float highestAmp = 0;
   float highestInd = 0;
