@@ -109,12 +109,16 @@ void processScanLines() {
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
   int currPixel = 0;
     while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
+      if (times.get(currSample) + 224.51 >= (inputFile.duration() * 1000.0)) break;
       float[] colors = new float[160 * 3];
       float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Advances past the Sync Freq
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
         for (int j = 0; j < 160; j++) {
-          colors[j * (i * 160)] = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
+          float freq = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
+          println(freq + " " + i);
+          colors[j + (i * 160)] = (freq - 1500) * (256 / (2300-1500));
         }
+        float colorSep = getAvgFreq(0.572, currSample, times.get(currSample), true); //Advances past the Color Sep Freq
       }
       for (int i = 0; i < 160; i++) {
         output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
