@@ -6,10 +6,11 @@ Assumptions encoder is making:
  4. Decoder can handle larger frequency windows ~40 Hz
  5. Solely for Martin M1
  
-To test:
- P | Changing scanline samples from 20 -> 200 | looks vaguely like original image on 1 decoder 
- Read AudioSystem, compare encoded audios in bit plane
- 
+Testing procedure:
+  1. Find error via code or visual 
+  2. Test for online decoders
+  3. Test with .mmv and MMSSTV
+
  */
 
 
@@ -68,7 +69,6 @@ short[] get_vis_samples() {
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
   short[] sin_wave = new short[samples_this_vis * 10];
-  int one_bit_count = 0;
 
   //do not need to count one bits nor conver to decimal
   add_start_or_end_bits(sin_wave, 0);
@@ -225,10 +225,14 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
 
   double time_for_sync = 0.004862; //4.8 ms
   int samples_for_sync = (int)(time_for_sync * (double)samples_per_second);
+  
+  double time_for_sync_porch = 0.000572; //seconds
+  int samples_for_sync_porch = (int)(time_for_sync_porch * (double)samples_per_second);
+
 
   int amplitude = 32000; //loudness, arbitrary number
 
-  short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync];
+  short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync + img.height * 4 * samples_for_sync_porch];
   short sample;
   int count = 0;
 
@@ -240,11 +244,23 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     } //sync pulse
     count += samples_for_sync;
     
+    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx + count] = sample;
+    } //sync porch
+    count += samples_for_sync_porch;
+    
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(2 * PI * green_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     } //green
     count += samples_this_pixel * img.width;
+    
+    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx + count] = sample;
+    } //Separator pulse 1
+    count += samples_for_sync_porch;
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(2 * PI * blue_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
@@ -252,11 +268,23 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
     } //blue
     count += samples_this_pixel * img.width;
     
+    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx + count] = sample;
+    } //Separator pulse 2
+    count += samples_for_sync_porch;
+    
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(2 * PI * red_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     } //red
     count += samples_this_pixel * img.width;
+    
+    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sin_wave[sample_idx + count] = sample;
+    } //Separator pulse 3
+    count += samples_for_sync_porch;
   }
   
   master_sample_list.add(sin_wave); //add 1 sync + image scanline
@@ -317,7 +345,7 @@ void write_to_wav(byte[] pcm_data) {
   //must rewrite to not have OOM err but
   //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
 
-  String filename = "more_scanline_samples_test.wav";
+  String filename = "porch_pulses_test.wav";
   File sketchpath = new File(dataPath("") + "/" + filename);
 
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
