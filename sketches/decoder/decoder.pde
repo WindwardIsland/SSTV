@@ -76,16 +76,19 @@ void draw () {
     int VIS = checkVIS();
     if (VIS != 40) {
        println("Unsupported format. We support only Martin 2"); 
+       exit();
     } else {
        println("Martin M2 recognized."); 
     }
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  //output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
-  //output.loadPixels();
-  //processScanLines();
-  //output.updatePixels();
-  done = true;
+  output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
+  output.loadPixels();
+  processScanLines();
+  output.updatePixels();
+  //for (int i = 0; i < output.height * output.width; i++) {
+  //   println("Red: " + red(output.pixels[i]) + " Blue: " + blue(output.pixels[i]) + " Green: " + green(output.pixels[i]));
+  //}
     }
   } else {
     fft.analyze(spec); //DO MORE RESEARCH
@@ -101,20 +104,23 @@ void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
   int currPixel = 0;
-    while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
-      if (times.get(currSample) + 250 >= (inputFile.duration() * 1000.0)) break;
+    while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
+      if (currentGlobalTime + 224.51 >= (inputFile.duration() * 1000.0)) break;
       float[] colors = new float[160 * 3];
-      float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Advances past the Sync Freq
+      float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
         for (int j = 0; j < 160; j++) {
-          float freq = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
-          println(freq + " " + i + " Time: " + times.get(currSample));
-          colors[j + (i * 160)] = (freq - 1500) * (256 / (2300-1500));
+          float freq = getAvgFreq(73.216/160, currSample, currentGlobalTime, true);
+          //println(freq + " " + i + " Time: " + currentGlobalTime);
+          colors[j + (i * 160)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
+          
         }
-        float colorSep = getAvgFreq(0.572, currSample, times.get(currSample), true); //Advances past the Color Sep Freq
+        float colorSep = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
       }
+      println(colors);
       for (int i = 0; i < 160; i++) {
         output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
+        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
         currPixel++;
       }
     }
@@ -170,16 +176,17 @@ float getAvgFreq(float amountTime, int startSample, float currTime, boolean useC
      //println("RAN");
   }
   currentGlobalTime += amountTime;
+  if (numAdd == 0) return frequencies.get(startSample);
   //println(numAdd);
   return avgFreq / numAdd;
 }
 int checkVIS() {
   int VIS = 0;
   float startBit = getAvgFreq(30, currSample, currentGlobalTime, false);
-  println(startBit);
+  //println(startBit);
   for (int i = 0; i < 8; i++) {
      float freq = getAvgFreq(30, currSample, currentGlobalTime, true);
-     println("VIS Bit " + i  + " Freq: " + freq);
+     //println("VIS Bit " + i  + " Freq: " + freq);
      if (freq < 1200) {
        VIS += Math.pow(2,i);
        println(Math.pow(2,i));
