@@ -1,6 +1,8 @@
 import processing.sound.*;
+import javax.sound.sampled.*;
 import java.io.*;
 import java.util.Arrays;
+import java.util.Scanner;
 
 SoundFile inputFile;
 FFT fft;
@@ -11,7 +13,9 @@ String INPUTFILENAME = "input.wav";
 String OUTPUTFILENAME = "decoded.png";
 
 void setup() {
+  frameRate(2000);
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
+  
   if (args == null) {
     println("no arguments provided");
     println("SSTV decoder flags: --input INPUTFILENAME --output OUTPUTFILENAME");
@@ -22,23 +26,36 @@ void setup() {
     return;
   }
 
-  //inputFile = new SoundFile(this, INPUTFILENAME); //Change test later to actually use names.
-  fft = new FFT(this, numBands); // 44100/2000 bands = 20 Hz
+  //inputFile = new SoundFile(this, INPUTFILENAME); 
   //fft.input(inputFile);  //stream of audio, doesn't work for analyzeSample
-  frameRate(2000);
   //spec = new float[numBands];
 
+  fft = new FFT(this, numBands); // 44100/2000 bands = 20 Hz
+  
+  File filePath = new File(dataPath("") + "/encoded_audios" + "/" + INPUTFILENAME);
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
-  AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
+  AudioInputStream ais = AudioSystem.getAudioInputStream(filePath); //returns an audio input stream of the indicated encoding
+
+  byte[] bytebuffer = new byte[2048]; //stream so does not have to fit all
+  float[] floatSamples = new float[1024];
+  
+  int bytes_read = ais.read(bytebuffer);
+  
+  while (bytes_read != -1){
+    
+  }
+  
+  /*
   try {
-    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, sketchpath);
-    println("Wav file saved to " + sketchpath + ".");
+    AudioSystem.write(ais, AudioFileFormat.Type.WAVE, filePath);
+    println("Wav file saved to " + filePath + ".");
   }
   catch(Exception e) {
     e.printStackTrace();
   }
+  */
 
-  FFT.analyzeSample(fft, numBands);
+  FFT.analyzeSample(ais, numBands);
 }
 
 boolean parseArgs() {
