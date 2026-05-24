@@ -39,3 +39,6 @@ This document must be updated daily every time you finish a work session.
 ### 2026-05-21 - Update proposal, progress on spectrogram + decoder
 - ~15 min: Negotiate planning with other team members and decided that spectrogram is an added bonus if time permits; updated proposal to reflect new tasks for members
 - ~25 min: Updated decoder code with modified `parseArgs` fxn (as well as args-related code) taken from `image_processing` CW to handle arguments (`--input` for input .wav file and `--output` for specified file name for decoded image)
+
+### 2026-05-22 - Code update + debugging
+- ~20 min: Tried different version of code to see if frequencies would show up differently and correctly, no luck though so far

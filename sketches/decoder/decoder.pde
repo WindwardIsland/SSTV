@@ -9,7 +9,7 @@ ArrayList<Float> frequencies;
 ArrayList<Float> times;
 int second = 0;
 int startTime;
-int currSample = 0; 
+int currSample = 0;
 int numBands = 512;
 float[] fileData;
 float[] spec;
@@ -21,7 +21,7 @@ String OUTPUTFILENAME = "decoded.png";
 PImage output;
 void setup() {
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
-  
+
   if (args == null) {
     println("no arguments provided");
     println("SSTV decoder flags: --input INPUTFILENAME --output OUTPUTFILENAME");
@@ -31,7 +31,7 @@ void setup() {
     println("Parsing argument error;");
     return;
   }
-  
+
   inputFile = new SoundFile(this, INPUTFILENAME); //Change test later to actually use names.
   frequencyArrs = new ArrayList<>();
   frequencies = new ArrayList<>();
@@ -42,15 +42,15 @@ void setup() {
   fillFreqArr(inputFile.frames());
   removeLeadingZeros();
   if (!checkHeader()) {
-     println("Error. No headers found");
+    println("Error. No headers found");
   }
   int vis = checkVIS();
   if (vis != 44) {
-   println("Unsupported format. We support only Martin 2"); 
+    println("Unsupported format. We support only Martin 2");
   }
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
+  output = createImage(160, 256, RGB); //Hard-coding Martin M2 size for now, will change
   output.loadPixels();
   processScanLines();
   output.updatePixels();
@@ -71,60 +71,60 @@ void setup() {
 void fillFreqArr(int numFrames) {
   //PLACEHOLDER CODE. WILL CHANGE LATER BECAUSE THIS DOESN't WORK
   //float[] sample = new float[numBands];
+  // float currTime = 0;
+  // for (int i = 0; i < numFrames; i += numBands) {
+  //   if (i + numBands > numFrames) break;
+  //   float[] newArr = new float[numBands];
+  //   for (int j = 0; j < numBands; j++) {
+  //     newArr[j] = fileData[i + j];
+  //   }
+  //   float[] spec = new float[numBands];
+  //   FFT.analyzeSample(newArr, spec);
+  //   println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
+  //   frequencies.add(getHighestFreq(spec));
+  //   times.add(currTime);
+  //   currTime += 1 / (44100.0 / numBands) * 1000;
+  // }
+  //Old code: takes one ms and stretches it out for extra data. May just remove.
+  float oneMS[] = new float[64];
   float currTime = 0;
-  for (int i = 0; i < numFrames; i += numBands) {
-    if (i + numBands > numFrames) break;
-    float[] newArr = new float[numBands];
+  for (int i = 0; i < numFrames; i += 44) {
+    if (i + 44 > numFrames) break;
+    inputFile.read(i, oneMS, 0, 44);
+    float[] stretchCopy = new float[numBands];
     for (int j = 0; j < numBands; j++) {
-      newArr[j] = fileData[i + j];      
+      stretchCopy[j] = oneMS[j / (numBands/44)];
     }
     float[] spec = new float[numBands];
-    FFT.analyzeSample(newArr,spec);
-    println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
-    frequencies.add(getHighestFreq(spec));
-    times.add(currTime);
-    currTime += 1 / (44100.0 / numBands) * 1000;
+    FFT.analyzeSample(stretchCopy,spec);
+    //frequencies.add(spec);
+    //times.add(currTime);
+    println("Freq: " + (getHighestFreq(spec) * (numBands/44))+ " Time: " + currTime);
+    currTime += 0.001;
   }
-  //Old code: takes one ms and stretches it out for extra data. May just remove.
-    //float oneMS[] = new float[64];
-  //float currTime = 0;
-  //for (int i = 0; i < numFrames; i += 44) {
-  //  if (i + 44 > numFrames) break;
-  //  inputFile.read(i, oneMS, 0, 44);
-  //  float[] stretchCopy = new float[numBands];
-  //  for (int j = 0; j < numBands; j++) {
-  //    stretchCopy[j] = oneMS[j / (numBands/44)];
-  //  }
-  //  float[] spec = new float[numBands];
-  //  FFT.analyzeSample(stretchCopy,spec);
-  //  //frequencies.add(spec);
-  //  //times.add(currTime);
-  //  println("Freq: " + (getHighestFreq(spec) * (numBands/44))+ " Time: " + currTime);
-  //  currTime += 0.001;
-  //}
 }
 
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
   int currPixel = 0;
-    while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
-      if (times.get(currSample) + 224.51 >= (inputFile.duration() * 1000.0)) break;
-      float[] colors = new float[160 * 3];
-      float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Advances past the Sync Freq
-      for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
-        for (int j = 0; j < 160; j++) {
-          float freq = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
-          println(freq + " " + i);
-          colors[j + (i * 160)] = (freq - 1500) * (256 / (2300-1500));
-        }
-        float colorSep = getAvgFreq(0.572, currSample, times.get(currSample), true); //Advances past the Color Sep Freq
+  while (times.get(currSample) < (inputFile.duration() * 1000.0)) {
+    if (times.get(currSample) + 224.51 >= (inputFile.duration() * 1000.0)) break;
+    float[] colors = new float[160 * 3];
+    float syncFreq = getAvgFreq(4.862, currSample, times.get(currSample), true); //Advances past the Sync Freq
+    for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
+      for (int j = 0; j < 160; j++) {
+        float freq = getAvgFreq(73.216/160, currSample, times.get(currSample), true);
+        println(freq + " " + i);
+        colors[j + (i * 160)] = (freq - 1500) * (256 / (2300-1500));
       }
-      for (int i = 0; i < 160; i++) {
-        output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
-        currPixel++;
-      }
+      float colorSep = getAvgFreq(0.572, currSample, times.get(currSample), true); //Advances past the Color Sep Freq
     }
+    for (int i = 0; i < 160; i++) {
+      output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]);
+      currPixel++;
+    }
+  }
 }
 
 float getHighestFreq (float[] arr) {
@@ -134,12 +134,12 @@ float getHighestFreq (float[] arr) {
   float secondInd = 0;
   for (int i = 0; i < numBands; i++) {
     //println(arr[i]);
-      if (arr[i] > highestAmp) {
-        secondHighest = highestAmp;
-        secondInd = highestInd;
-          highestAmp = arr[i];
-          highestInd = i;
-      }
+    if (arr[i] > highestAmp) {
+      secondHighest = highestAmp;
+      secondInd = highestInd;
+      highestAmp = arr[i];
+      highestInd = i;
+    }
   }
   if ((highestInd * inputFile.sampleRate()) / (2*numBands) < 500 || (highestInd * inputFile.sampleRate()) / (2*numBands) > 2000) return (secondInd * inputFile.sampleRate()) / (2*numBands);
   return (highestInd * inputFile.sampleRate()) / (2*numBands);
@@ -155,7 +155,7 @@ void removeLeadingZeros() {
   for (int i = 0; i < frequencies.size(); i++) {
     if (frequencies.get(i) > 500 && frequencies.get(i) < 2000) {
       //println(getHighestFreq(frequencies.get(i)));
-       break;
+      break;
     } else {
       frequencies.remove(i);
       times.remove(i);
@@ -169,10 +169,10 @@ float getAvgFreq(float amountTime, int startSample, float currTime, boolean useC
   int numAdd = 0;
   while (times.get(startSample) < amountTime + currTime) {
     //println(" Time: " + (times.get(startSample)));
-     numAdd++;
-     avgFreq += frequencies.get(startSample);
-     startSample++;
-     if (useCurrSample) currSample++;
+    numAdd++;
+    avgFreq += frequencies.get(startSample);
+    startSample++;
+    if (useCurrSample) currSample++;
   }
   //println(numAdd);
 
@@ -183,8 +183,8 @@ int checkVIS() {
   float startBit = getAvgFreq(30, currSample, times.get(currSample), false);
   println(startBit);
   for (int i = 0; i < 8; i++) {
-     float freq = getAvgFreq(30, currSample, times.get(currSample), true);
-     println("VIS Bit " + i  + " Freq: " + freq);
+    float freq = getAvgFreq(30, currSample, times.get(currSample), true);
+    println("VIS Bit " + i  + " Freq: " + freq);
   }
   return 0;
 }
