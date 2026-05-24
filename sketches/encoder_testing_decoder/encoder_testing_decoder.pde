@@ -12,7 +12,11 @@ int numBands = 2048;
 String INPUTFILENAME = "input.wav";
 String OUTPUTFILENAME = "decoded.png";
 
-void setup() {
+void setup(){
+  
+}
+
+void setupAudio() throws UnsupportedAudioFileException, IOException{
   frameRate(2000);
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
 
@@ -32,11 +36,8 @@ void setup() {
 
   fft = new FFT(this, numBands); // 44100/2000 bands = 20 Hz
 
-  //throws UnsupportedAudioFileException, IOException, LineUnavailableException {
   File filePath = new File(dataPath("") + "/encoded_audios" + "/" + INPUTFILENAME);
-  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
   AudioInputStream ais = AudioSystem.getAudioInputStream(filePath); //returns an audio input stream of the indicated encoding
-  //}
 
   byte[] bytebuffer = new byte[2048]; //stream so does not have to fit all
   float[] floatSamples = new float[1024];
@@ -44,19 +45,19 @@ void setup() {
   int bytes_read = ais.read(bytebuffer);
 
   while (bytes_read != -1) {
+    //turn 8 bits into 16 bits
+    for (int i = 0; i < bytes_read; i += 2){
+      int low = bytebuffer[i] & 0xFF;
+      int high = bytebuffer[i+1];
+      
+      short sample16bit = (short) ((high << 8) | low);
+      floatSamples[i/2] = (float)sample16bit; //what FFT is supposed to see
+    }
+    
+    float[] spectrum = FFT.analyzeSample(floatSamples, numBands);
   }
-
-  /*
-  try {
-   AudioSystem.write(ais, AudioFileFormat.Type.WAVE, filePath);
-   println("Wav file saved to " + filePath + ".");
-   }
-   catch(Exception e) {
-   e.printStackTrace();
-   }
-   */
-
-  FFT.analyzeSample(floatSamples, numBands);
+  
+  ais.close();
 }
 
 boolean parseArgs() {

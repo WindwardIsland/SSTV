@@ -22,7 +22,7 @@ import java.util.Arrays;
 
 //default argument values:
 static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "little_endian_with_porch.wav";
+static String OUTPUTFILENAME = "little_endian_with_porch_and_more_precise_timing.wav";
 
 void setup() {
 //default argument values:
