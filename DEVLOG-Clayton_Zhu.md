@@ -97,3 +97,6 @@ Planning how to get frequencies, readme
 
 40 min: Debugging encoder by looking at porch vs porchless in audacity, and testing with decoders
 
+### 2026-05-23 - Testing
+
+40 min: Research how to read and manipulate sound to test encoder
