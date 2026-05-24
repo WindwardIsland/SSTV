@@ -22,7 +22,7 @@ import java.util.Arrays;
 
 //default argument values:
 static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "decoded.png";
+static String OUTPUTFILENAME = "little_endian.wav";
 
 void setup() {
 //default argument values:
@@ -82,24 +82,11 @@ short[] get_vis_samples() {
   add_zero_bit(sin_wave, 1);
   add_zero_bit(sin_wave, 2);
   add_one_bit(sin_wave, 3);
-  //one_bit_count += 1;
   add_one_bit(sin_wave, 4);
-  //one_bit_count += 1;
   add_zero_bit(sin_wave, 5);
   add_one_bit(sin_wave, 6);
-  //one_bit_count += 1;
   add_zero_bit(sin_wave, 7);
-
-  //parity bit
-  add_one_bit(sin_wave, 8);
-  /*
-  if (one_bit_count % 2 == 0) {
-    add_zero_bit(sin_wave, 8);
-  } else {
-    add_one_bit(sin_wave, 8);
-  }
-  */
-
+  add_one_bit(sin_wave, 8);   //parity bit
   add_start_or_end_bits(sin_wave, 9);
 
 
@@ -321,8 +308,8 @@ byte[] get_bytes(ArrayList<short[]> master_sample_list) {
   ArrayList<Byte> bytes_list = new ArrayList<Byte>();
   for (int i = 0; i < master_sample_list.size(); i++) {
     for (int j = 0; j < master_sample_list.get(i).length; j++) {
-      bytes_list.add((byte)(master_sample_list.get(i)[j] >> 8));
       bytes_list.add((byte)(master_sample_list.get(i)[j] & 0b11111111));
+      bytes_list.add((byte)(master_sample_list.get(i)[j] >> 8));
     }
   } //more than 512 Mb?
   //println("Passed ArrayList ckpt"); //failed
@@ -340,8 +327,8 @@ byte[] get_bytes(ArrayList<short[]> master_sample_list) {
 byte[] get_bytes(short[] master_sample_list) {
   ArrayList<Byte> bytes_list = new ArrayList<Byte>();
   for (int i = 0; i < master_sample_list.length; i++) {
-    bytes_list.add((byte)(master_sample_list[i] >> 8));
     bytes_list.add((byte)(master_sample_list[i] & 0b11111111));
+    bytes_list.add((byte)(master_sample_list[i] >> 8));
   }
 
   byte[] bytes = new byte[bytes_list.size()];
@@ -370,7 +357,7 @@ void write_to_wav(byte[] pcm_data, String OUTPUTFILENAME) {
 
   File sketchpath = new File(dataPath("") + "/" + OUTPUTFILENAME);
 
-  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
+  AudioFormat frmt = new AudioFormat(44100, 16, 1, true, false); //16 is the sample bit depth, last-true is big endian should be false
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
   try {
     AudioSystem.write(ais, AudioFileFormat.Type.WAVE, sketchpath);
