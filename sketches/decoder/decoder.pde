@@ -20,6 +20,7 @@ String OUTPUTFILENAME = "decoded.png";
 
 PImage output;
 boolean done = false;
+float currentGlobalTime = 0;
 void setup() {
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
   if (args == null) {
@@ -64,12 +65,12 @@ void setup() {
   spec = new float[numBands];
 }
 void draw () {
-  if ((inputFile.percent() == 0.0 && millis() >= startTime + 610) || done) {
+  if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
     if (!done) {
       println("Started processing now.");   
-    //noLoop();
+    noLoop();
     removeLeadingZeros();
-    //startTime = times.get(0);
+    currentGlobalTime = times.get(0);
     //if (!checkHeader()) exit();
     checkHeader();
     int VIS = checkVIS();
@@ -78,10 +79,10 @@ void draw () {
     }
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
-  output.loadPixels();
-  processScanLines();
-  output.updatePixels();
+  //output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
+  //output.loadPixels();
+  //processScanLines();
+  //output.updatePixels();
   done = true;
     }
   } else {
@@ -91,52 +92,7 @@ void draw () {
     frequencies.add(getHighestFreq(spec));
     System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec)), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
-    while (1 == 1){
-      try {
-        Thread.sleep(0,100);
-      } catch (Exception e) {     
-      }
-      if (currPosFrame != inputFile.positionFrame()) break;
-    }
-    //println("AFTER: " + inputFile.positionFrame());
-  }
-}
-//Note: 44100 = 1 Sec
-//4410 = 0.1 Sec
-//441 = 0.01 Sec
-//44.1 = 0.001 Sec
-void fillFreqArr(int numFrames) {
-  //PLACEHOLDER CODE. WILL CHANGE LATER BECAUSE THIS DOESN't WORK
-  //float[] sample = new float[numBands];
-  //float currTime = 0;
-  //for (int i = 0; i < numFrames; i += numBands) {
-  //  if (i + numBands > numFrames) break;
-  //  float[] newArr = new float[numBands];
-  //  for (int j = 0; j < numBands; j++) {
-  //    newArr[j] = fileData[i + j];      
-  //  }
-  //  float[] spec = new float[numBands];
-  //  FFT.analyzeSample(newArr,spec);
-  //  println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
-  //  frequencies.add(getHighestFreq(spec));
-  //  times.add(currTime);
-  //  currTime += 1 / (44100.0 / numBands) * 1000;
-  //}
-  //Old code: takes one ms and stretches it out for extra data. May just remove.
-    float oneMS[] = new float[numBands];
-  float currTime = 0;
-  for (int i = 0; i < numFrames; i += 1) {
-    if (i + numBands > numFrames) break;
-    inputFile.read(i, oneMS, 0, numBands);
-    float[] stretchCopy = new float[numBands];
-    for (int j = 0; j < numBands; j++) {
-      stretchCopy[j] = fileData[i + j];
-    }
-    float[] spec = new float[numBands];
-    FFT.analyzeSample(stretchCopy,spec);
-    System.out.printf("Freq: %.4f Time: %7f",  (getHighestFreq(spec)), currTime);
-    //println("Freq: " + (getHighestFreq(spec))+ " Time: " + currTime);
-    currTime += (1 / 44100.0) * 1000.0;
+    //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
 }
 void processScanLines() {
@@ -202,19 +158,23 @@ float getAvgFreq(float amountTime, int startSample, float currTime, boolean useC
   //println("New one");
   float avgFreq = 0;
   int numAdd = 0;
+  //println(times.get(startSample));
   while (times.get(startSample) <= amountTime + currTime) {
     //println(" Time: " + (times.get(startSample)));
      numAdd++;
      avgFreq += frequencies.get(startSample);
      startSample++;
      if (useCurrSample) currSample++;
+     //println("RAN");
   }
+  currentGlobalTime += amountTime;
+  //println(numAdd);
   return avgFreq / numAdd;
 }
 int checkVIS() {
   int VIS = 0;
   float startBit = getAvgFreq(30, currSample, times.get(currSample), false);
-  println(startBit);
+  //println(startBit);
   for (int i = 0; i < 8; i++) {
      float freq = getAvgFreq(30, currSample, times.get(currSample), true);
      println("VIS Bit " + i  + " Freq: " + freq);
@@ -222,10 +182,17 @@ int checkVIS() {
   return 0;
 }
 boolean checkHeader() {
-  float avgH1 = getAvgFreq(300, currSample, times.get(currSample), true); //First Peak
-  float avgMid = getAvgFreq(10, currSample, times.get(currSample), true);//Middle region
-  float avgH2 = getAvgFreq(300, currSample, times.get(currSample), true);//Third Peak
+  float avgH1 = getAvgFreq(300, currSample, currentGlobalTime, true); //First Peak
+  //println("SEP");
+  float avgMid = getAvgFreq(10, currSample, currentGlobalTime, true);//Middle region
+  //println("SEP");
+  float avgH2 = getAvgFreq(300, currSample, currentGlobalTime, true);//Third Peak
   println(avgH1 + " " + avgMid + " " + avgH2);
+  println(currentGlobalTime);
+  while (1 == 1) {
+    float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
+    if (newFreq < 1400) break;
+  }
   return false;
 }
 
