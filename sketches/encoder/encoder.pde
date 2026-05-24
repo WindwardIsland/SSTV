@@ -10,7 +10,9 @@ Testing procedure:
   1. Find error via code or visual 
   2. Test for online decoders
   3. Test with MMSSTV by playing audio through VB-Cable //MMSSTV not working
-
+  
+To test: 
+1. 
  */
 
 
@@ -18,8 +20,13 @@ import javax.sound.sampled.*;
 import java.io.*;
 import java.util.Arrays;
 
+//default argument values:
+static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
+static String OUTPUTFILENAME = "decoded.png";
+
 void setup() {
-  PImage img = loadImage("data/Rem_Wallpaper.jpg");
+//default argument values:
+  PImage img = loadImage(INPUTFILENAME);
   //resize to Martin Size(320, 280)
   img.resize(320, 256);
   int size = img.width * img.height;  //~86000 for this img
@@ -47,7 +54,7 @@ void setup() {
 
   byte[] bytestream = append_bytes_into_array(header_bytes, VIS_bytes, scanline_and_sync_bytes);
   //println("appended array");
-  write_to_wav(bytestream);
+  write_to_wav(bytestream, OUTPUTFILENAME);
   //println("Successfully wrote bytestream");
 }
 
@@ -357,12 +364,11 @@ byte[] append_bytes_into_array(byte[] header_bytes, byte[] VIS_bytes, byte[] sca
 }
 
 
-void write_to_wav(byte[] pcm_data) {
+void write_to_wav(byte[] pcm_data, String OUTPUTFILENAME) {
   //must rewrite to not have OOM err but
   //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
 
-  String filename = "porch-less.wav";
-  File sketchpath = new File(dataPath("") + "/" + filename);
+  File sketchpath = new File(dataPath("") + "/" + OUTPUTFILENAME);
 
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, true); //16 is the sample bit depth
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
@@ -373,4 +379,28 @@ void write_to_wav(byte[] pcm_data) {
   catch(Exception e) {
     e.printStackTrace();
   }
+}
+
+boolean parseArgs() {
+  String debug = "";
+  if (args != null) {
+    for (int i = 0; i < args.length; i++) {
+      debug = args[i];
+      try {
+        if (args[i].equals("--input")) {
+          INPUTFILENAME=args[i+1];
+        }
+
+        if (args[i].equals("--output")) {
+          OUTPUTFILENAME=args[i+1];
+        }
+      }
+      catch(ArrayIndexOutOfBoundsException e) {
+        println("Argument flag expected a second part, "+debug+" required mode afterwards.");
+        //e.printStackTrace();//for debugging
+        exit();
+      }
+    }
+  }
+  return true;
 }
