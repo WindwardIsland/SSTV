@@ -63,6 +63,7 @@ void setup() {
   frameRate(2000);
   startTime = millis();
   spec = new float[numBands];
+  
 }
 void draw () {
   if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
@@ -86,6 +87,7 @@ void draw () {
   output.loadPixels();
   processScanLines();
   output.updatePixels();
+  image(output,0,0);
   //for (int i = 0; i < output.height * output.width; i++) {
   //   println("Red: " + red(output.pixels[i]) + " Blue: " + blue(output.pixels[i]) + " Green: " + green(output.pixels[i]));
   //}
@@ -108,6 +110,10 @@ void processScanLines() {
       if (currentGlobalTime + 224.51 >= (inputFile.duration() * 1000.0)) break;
       float[] colors = new float[160 * 3];
       float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
+      while (1 == 1) { //Forces getting past Sync Freq (if it's there)
+        float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
+        if (newFreq > 1400) break;
+      }
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
         for (int j = 0; j < 160; j++) {
           float freq = getAvgFreq(73.216/160, currSample, currentGlobalTime, true);
@@ -117,10 +123,10 @@ void processScanLines() {
         }
         float colorSep = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
       }
-      println(colors);
+      //println(colors);
       for (int i = 0; i < 160; i++) {
         output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
-        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
+        println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
         currPixel++;
       }
     }
