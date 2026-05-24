@@ -42,3 +42,5 @@ To Run:
 8. [Sync Porch component](https://bruxy.regnet.cz/web/hamradio/EN/a-look-into-sstv-mode)  
 
 9. [Alternate way to read from file](https://www.geeksforgeeks.org/java/play-audio-file-using-java/)
+
+10. [How to deal with phase incontinuity](https://dsp.stackexchange.com/questions/83009/when-concatenating-sine-waves-how-do-i-phase-shift-in-order-to-prevent-pops-c)

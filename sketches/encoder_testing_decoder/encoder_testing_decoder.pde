@@ -9,13 +9,10 @@ FFT fft;
 int numBands = 512;
 
 //default argument values:
-String INPUTFILENAME = "input.wav";
-String OUTPUTFILENAME = "decoded.png";
+String INPUTFILENAME = "/data/encoded_audios/correct.wav";
+String OUTPUTFILENAME = "/data/encoded_audios/test.png";
 
 void setup() {
-}
-
-void setupAudio() throws UnsupportedAudioFileException, IOException {
   frameRate(2000);
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
 
@@ -28,11 +25,20 @@ void setupAudio() throws UnsupportedAudioFileException, IOException {
     println("Parsing argument error;");
     return;
   }
+  
+  try {
+    setupAudio();
+    print("called setupAudio");
+  }
+  catch(UnsupportedAudioFileException e){
+    println("Unsupported audio format: " + e.getMessage());
+  }
+  catch(IOException e){
+    println("File read error: " + e.getMessage());
+  }
+}
 
-  //inputFile = new SoundFile(this, INPUTFILENAME);
-  //fft.input(inputFile);  //stream of audio, doesn't work for analyzeSample
-  //spec = new float[numBands];
-
+void setupAudio() throws UnsupportedAudioFileException, IOException {
   fft = new FFT(this, numBands); // 44100/2000 bands = 20 Hz
 
   File filePath = new File(dataPath("") + "/encoded_audios" + "/" + INPUTFILENAME);
@@ -54,6 +60,7 @@ void setupAudio() throws UnsupportedAudioFileException, IOException {
         floatSamples[i/2] = (float)sample16bit; //what FFT is supposed to see
       }
 
+      println("8 -> 16 bits");
       float[] spectrum = FFT.analyzeSample(floatSamples, numBands);
       println("anything");
     }
