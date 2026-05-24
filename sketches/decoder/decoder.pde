@@ -74,8 +74,10 @@ void draw () {
     //if (!checkHeader()) exit();
     checkHeader();
     int VIS = checkVIS();
-    if (VIS != 44) {
+    if (VIS != 40) {
        println("Unsupported format. We support only Martin 2"); 
+    } else {
+       println("Martin M2 recognized."); 
     }
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
@@ -173,13 +175,17 @@ float getAvgFreq(float amountTime, int startSample, float currTime, boolean useC
 }
 int checkVIS() {
   int VIS = 0;
-  float startBit = getAvgFreq(30, currSample, times.get(currSample), false);
-  //println(startBit);
+  float startBit = getAvgFreq(30, currSample, currentGlobalTime, false);
+  println(startBit);
   for (int i = 0; i < 8; i++) {
-     float freq = getAvgFreq(30, currSample, times.get(currSample), true);
+     float freq = getAvgFreq(30, currSample, currentGlobalTime, true);
      println("VIS Bit " + i  + " Freq: " + freq);
+     if (freq < 1200) {
+       VIS += Math.pow(2,i);
+       println(Math.pow(2,i));
+     }
   }
-  return 0;
+  return VIS;
 }
 boolean checkHeader() {
   float avgH1 = getAvgFreq(300, currSample, currentGlobalTime, true); //First Peak
@@ -189,7 +195,7 @@ boolean checkHeader() {
   float avgH2 = getAvgFreq(300, currSample, currentGlobalTime, true);//Third Peak
   println(avgH1 + " " + avgMid + " " + avgH2);
   println(currentGlobalTime);
-  while (1 == 1) {
+  while (1 == 1) { //Get rid of overhang of header on VIS (if it's there)
     float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
     if (newFreq < 1400) break;
   }
