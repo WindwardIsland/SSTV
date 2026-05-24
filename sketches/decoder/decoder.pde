@@ -70,7 +70,7 @@ void draw () {
     if (!done) {
       println("Started processing now.");   
     noLoop();
-    removeLeadingZeros();
+    removeLeadingAndTrailingZeros();
     currentGlobalTime = times.get(0);
     //if (!checkHeader()) exit();
     checkHeader();
@@ -83,7 +83,7 @@ void draw () {
     }
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  output = createImage(160,256,RGB); //Hard-coding Martin M2 size for now, will change
+  output = createImage(320,256,RGB); //Hard-coding Martin M2 size for now, will change
   output.loadPixels();
   processScanLines();
   output.updatePixels();
@@ -108,25 +108,28 @@ void processScanLines() {
   int currPixel = 0;
     while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
       if (currentGlobalTime + 224.51 >= (inputFile.duration() * 1000.0)) break;
-      float[] colors = new float[160 * 3];
-      float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
+      float[] colors = new float[320 * 3];
       while (1 == 1) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
         if (newFreq > 1400) break;
       }
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
-        for (int j = 0; j < 160; j++) {
-          float freq = getAvgFreq(73.216/160, currSample, currentGlobalTime, true);
+        for (int j = 0; j < 320; j++) {
+          float freq = getAvgFreq(73.216/320, currSample, currentGlobalTime, true);
           //println(freq + " " + i + " Time: " + currentGlobalTime);
-          colors[j + (i * 160)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
+          colors[j + (i * 320)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
           
         }
         float colorSep = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
       }
+      while (1 == 1) { //Forces getting to Sync Freq (if it's there)
+        float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
+        if (newFreq < 1300) break;
+      }
       //println(colors);
-      for (int i = 0; i < 160; i++) {
-        output.pixels[currPixel] = color(colors[(160 * 2) + i], colors[i], colors[160 + i]); 
-        println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
+      for (int i = 0; i < 320; i++) {
+        output.pixels[currPixel] = color(colors[(320 * 2) + i], colors[i], colors[320 + i]); 
+        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
         currPixel++;
       }
     }
@@ -154,7 +157,7 @@ float getHighestFreq (float[] arr) {
   //}
   //return freq;
 }
-void removeLeadingZeros() {
+void removeLeadingAndTrailingZeros() {
   //printFreqArr();
   //exit();
   for (int i = 0; i < frequencies.size(); i++) {
@@ -167,6 +170,7 @@ void removeLeadingZeros() {
       i--;
     }
   }
+  
 }
 float getAvgFreq(float amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
   //println("New one");
