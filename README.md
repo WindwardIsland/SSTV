@@ -39,4 +39,6 @@ To Run:
 
 7. [Forum for why chunking bytes array doesn't work](https://forums.oracle.com/ords/apexds/post/sanity-check-converting-bytearrayinputstream-to-an-audioinp-1199)
 
-8. [Sync Porch component](https://bruxy.regnet.cz/web/hamradio/EN/a-look-into-sstv-mode)
+8. [Sync Porch component](https://bruxy.regnet.cz/web/hamradio/EN/a-look-into-sstv-mode)  
+
+9. [Alternate way to read from file](https://www.geeksforgeeks.org/java/play-audio-file-using-java/)

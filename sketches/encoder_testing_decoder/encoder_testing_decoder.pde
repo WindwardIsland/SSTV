@@ -6,17 +6,16 @@ import java.util.Scanner;
 
 SoundFile inputFile;
 FFT fft;
-int numBands = 2048;
+int numBands = 512;
 
 //default argument values:
 String INPUTFILENAME = "input.wav";
 String OUTPUTFILENAME = "decoded.png";
 
-void setup(){
-  
+void setup() {
 }
 
-void setupAudio() throws UnsupportedAudioFileException, IOException{
+void setupAudio() throws UnsupportedAudioFileException, IOException {
   frameRate(2000);
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
 
@@ -39,24 +38,31 @@ void setupAudio() throws UnsupportedAudioFileException, IOException{
   File filePath = new File(dataPath("") + "/encoded_audios" + "/" + INPUTFILENAME);
   AudioInputStream ais = AudioSystem.getAudioInputStream(filePath); //returns an audio input stream of the indicated encoding
 
-  byte[] bytebuffer = new byte[2048]; //stream so does not have to fit all
-  float[] floatSamples = new float[1024];
+  byte[] bytebuffer = new byte[4]; //stream so does not have to fit all
+  float[] floatSamples = new float[2];
 
-  int bytes_read = ais.read(bytebuffer);
+  int bytes_read;
 
-  while (bytes_read != -1) {
-    //turn 8 bits into 16 bits
-    for (int i = 0; i < bytes_read; i += 2){
-      int low = bytebuffer[i] & 0xFF;
-      int high = bytebuffer[i+1];
-      
-      short sample16bit = (short) ((high << 8) | low);
-      floatSamples[i/2] = (float)sample16bit; //what FFT is supposed to see
+  try {
+    while ((bytes_read = ais.read(bytebuffer))  != -1) {
+      //turn 8 bits into 16 bits
+      for (int i = 0; i < bytes_read; i += 2) {
+        int low = bytebuffer[i] & 0xFF;
+        int high = bytebuffer[i+1];
+
+        short sample16bit = (short) ((high << 8) | low);
+        floatSamples[i/2] = (float)sample16bit; //what FFT is supposed to see
+      }
+
+      float[] spectrum = FFT.analyzeSample(floatSamples, numBands);
+      println("anything");
     }
-    
-    float[] spectrum = FFT.analyzeSample(floatSamples, numBands);
   }
-  
+  catch (Exception e){
+    println("crashed");
+    e.printStackTrace();
+  }
+
   ais.close();
 }
 
