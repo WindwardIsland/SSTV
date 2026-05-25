@@ -46,7 +46,7 @@ void setup() {
   frameRate(5000);
   startTime = millis();
   spec = new float[numBands];
-  //inputFile.rate(0.5);
+  inputFile.rate(0.5);
 }
 void draw () {
   if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
@@ -89,8 +89,8 @@ void draw () {
     fft.analyze(spec); //DO MORE RESEARCH
     int currPosFrame = inputFile.positionFrame();
     //println("BEFORE: " + currPosFrame);
-    frequencies.add(getHighestFreq(spec));
-    System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec)), inputFile.positionFrame() / 44.1);
+    frequencies.add(getHighestFreq(spec) * 2);
+    System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
@@ -102,9 +102,8 @@ void processScanLines() {
   float startTime = currentGlobalTime;
   int currPixel = 0;
   int lines = 0;
-  float prevCurrentGT = currentGlobalTime;
     while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
-      if (currentGlobalTime + 226.762 >= (inputFile.duration() * 1000.0)) break;
+      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
       float prev = currentGlobalTime;
       float[] colors = new float[imgWidth * 3];
       float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
@@ -127,7 +126,7 @@ void processScanLines() {
        float prevSample = currSample;
        boolean broken = false;
        boolean lineBreak = false;
-      for (int i = 0; i < 2000; i++) { //Forces getting past Sync Freq (if it's there)
+      for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (newFreq < 1500) {
           broken = true;
@@ -135,9 +134,10 @@ void processScanLines() {
         }
       }
       if (!broken) {
-         currentGlobalTime -= 10;
+        println("NOT BROKEN");
+         currentGlobalTime -= 30;
          while (times.get(currSample) >= currentGlobalTime) currSample--;
-         for (int i = 0; i < 1000; i++) { //Forces getting past Sync Freq (if it's there)
+         for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
@@ -155,8 +155,6 @@ void processScanLines() {
       if (lineBreak) currPixel += imgWidth;
       lines++;
     }
-    println(seperators);
-  println(seperators.size());
  println(lines);
 }
 
