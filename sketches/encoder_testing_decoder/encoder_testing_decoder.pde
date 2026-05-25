@@ -9,13 +9,14 @@ FFT fft;
 int numBands = 512;
 
 //default argument values:
-String INPUTFILENAME = "/data/encoded_audios/correct.wav";
+String INPUTFILENAME = "correct.wav";
 String OUTPUTFILENAME = "/data/encoded_audios/test.png";
 
 void setup() {
   frameRate(2000);
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
-
+  
+  /*
   if (args == null) {
     println("no arguments provided");
     println("SSTV decoder flags: --input INPUTFILENAME --output OUTPUTFILENAME");
@@ -25,6 +26,7 @@ void setup() {
     println("Parsing argument error;");
     return;
   }
+  */
   
   try {
     setupAudio();
@@ -44,8 +46,8 @@ void setupAudio() throws UnsupportedAudioFileException, IOException {
   File filePath = new File(dataPath("") + "/encoded_audios" + "/" + INPUTFILENAME);
   AudioInputStream ais = AudioSystem.getAudioInputStream(filePath); //returns an audio input stream of the indicated encoding
 
-  byte[] bytebuffer = new byte[4]; //stream so does not have to fit all
-  float[] floatSamples = new float[2];
+  byte[] bytebuffer = new byte[512]; //stream so does not have to fit all
+  float[] floatSamples = new float[256];
 
   int bytes_read;
 
@@ -62,7 +64,7 @@ void setupAudio() throws UnsupportedAudioFileException, IOException {
 
       println("8 -> 16 bits");
       float[] spectrum = FFT.analyzeSample(floatSamples, numBands);
-      println("anything");
+      println(spectrum[bytes_read-1]);
     }
   }
   catch (Exception e){
@@ -73,6 +75,7 @@ void setupAudio() throws UnsupportedAudioFileException, IOException {
   ais.close();
 }
 
+/*
 boolean parseArgs() {
   String debug = "";
   if (args != null) {
@@ -96,3 +99,4 @@ boolean parseArgs() {
   }
   return true;
 }
+*/

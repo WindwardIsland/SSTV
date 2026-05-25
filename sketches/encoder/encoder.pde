@@ -246,7 +246,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   
   double time_for_pixel = 0.0004576; //seconds = 146ms/320, more samples per pixel does not help
   int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second);
+  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second); //samples before casting: 20.180 | samples after casting: 20 | losing 57.6 samples per channel scanline
 
   double time_for_sync = 0.004862; //4.8 ms
   int samples_for_sync = (int)(time_for_sync * (double)samples_per_second);
@@ -277,7 +277,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(1500);
     } //sync porch
     count += samples_for_sync_porch;
 
@@ -286,7 +286,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(green_frequency[row * img.width + sample_idx / samples_this_pixel]);
     } //green
     count += samples_this_pixel * img.width;
     
@@ -295,7 +295,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(1500);
     } //Separator pulse 1
     count += samples_for_sync_porch;
 
@@ -304,7 +304,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(blue_frequency[row * img.width + sample_idx / samples_this_pixel]);
     } //blue
     count += samples_this_pixel * img.width;
     
@@ -313,7 +313,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(1500);
     } //Separator pulse 2
     count += samples_for_sync_porch;
 
@@ -322,7 +322,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(red_frequency[row * img.width + sample_idx / samples_this_pixel]);
     } //red
     count += samples_this_pixel * img.width;
     
@@ -331,7 +331,7 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(1200);
+      maintain_phase(1500);
     } //Separator pulse 3
     count += samples_for_sync_porch;
 
@@ -344,9 +344,7 @@ void maintain_phase(int target_freq){
   double delta_phase = 2.0 * PI * (double)target_freq / 44100.0; //44.1 KHz is samples per second
   phase += delta_phase;
   
-  if (phase >= 2.0 * PI) {
-    phase -= 2.0 * PI;
-  }
+  phase = phase % (2*PI);
 }
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list) {
