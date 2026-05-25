@@ -45,3 +45,4 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-24 - Cleaning up code + more debugging
 - ~4 hrs: After spending time trying to understand more of William's decoder code, cleaning up everything, and adding comments, decoder still doesn't work. Trying with a 1:55 Martin M1 audio file results in the header not being found apparently...
+- ~20 min: Ran into a couple of pipewire (Linux audio driver) issues when running, refactored most of the while loops so that it wouldn't crash all the time, freqs are a bit higher (~200 Hz) higher than before but still low
