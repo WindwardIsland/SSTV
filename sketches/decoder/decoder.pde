@@ -90,6 +90,7 @@ void draw() {
     frequencies.add(getHighestFreq(spec)); 
     System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec)), currPosFrame / 44.1);
     times.add(currPosFrame / 44.1);
+    println("Freq Size: " + frequencies.size());
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
 }
@@ -115,7 +116,7 @@ void processScanLines() {
     //make sure we have at least one full scanline for a full decoded image
     if (currentGlobalTime + scanlineLen >= totalTime) break;
     
-    while (true) { //Forces getting past Horizontal Sync Freq + Sync Porch (if it's there)
+    while (currSample < frequencies.size() - 1) { //Forces getting past Horizontal Sync Freq + Sync Porch (if it's there)
       float newFreq = getAvgFreq(1, currSample, currentGlobalTime, true);
       if (newFreq >= 1500) break; // Scanlines are between 1500 and 2300 Hz
     }
@@ -165,8 +166,8 @@ float getHighestFreq (float[] arr) {
     }
   }
   
-  float highestFreq = (highestInd * inputFile.sampleRate()) / (2 * numBands);
-  float secondHighestFreq = (secondInd * inputFile.sampleRate()) / (2 * numBands);
+  float highestFreq = (highestInd * inputFile.sampleRate()) / numBands;
+  float secondHighestFreq = (secondInd * inputFile.sampleRate()) / numBands;
   if (highestFreq < 500 || highestFreq > 2000) { // account for freqs outside of the normal range (500-2000) for SSTV
     return secondHighestFreq; 
   }
@@ -199,7 +200,7 @@ float getAvgFreq(float amountTime, int startSample, float currTime, boolean upda
   float freqSum = 0;
   int totalNumFreqs = 0;
 
-  while (times.get(startSample) <= currTime + amountTime) {
+  while (startSample < times.size() && times.get(startSample) <= currTime + amountTime) {
     totalNumFreqs++;
     freqSum += frequencies.get(startSample);
     startSample++;
@@ -228,6 +229,10 @@ int checkVIS() {
 }
 
 boolean checkHeader() {
+  /**while (true) { // there's a bit of a delay for the testing audio file for the leader tones so this just skips past all the unwanted freqs
+    float freq = getAvgFreq(1, currSample, currentGlobalTime, true);
+    if (freq > 1400) break;
+  }**/
   float avgH1 = getAvgFreq(300, currSample, currentGlobalTime, true); //First Peak, this should be around 1900 Hz
   //println("SEP");
   float avgMid = getAvgFreq(10, currSample, currentGlobalTime, true);//Middle region, this should be around 1200 Hz
