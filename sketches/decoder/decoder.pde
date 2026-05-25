@@ -110,14 +110,7 @@ void draw () {
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  //ArrayList<Integer> seperators = new ArrayList<>();
-  //for (int i = 1; i < frequencies.size(); i++) {
-  //  if (frequencies.get(i) > 500 && frequencies.get(i) < 2000) {
-  //     seperators.add(i); 
-  //  }
-  //}
-  //println(seperators);
-  //println(seperators.size());
+  ArrayList<Float> seperators = new ArrayList<>();
   int currPixel = 0;
   int lines = 0;
   float prevCurrentGT = currentGlobalTime;
@@ -140,11 +133,21 @@ void processScanLines() {
         //println("After One Color " + " Time: " + (currentGlobalTime - prevCurrentGT));
         //println("After colors Time: " + (currentGlobalTime - (prevCurrentGT + (73.79 * i))));
       }
-      for (int i = 0; i < 10000; i++) { //Forces getting past Sync Freq (if it's there)
+       float prevTime = currentGlobalTime;
+       float prevSample = currSample;
+       boolean broken = false;
+      for (int i = 0; i < 2276; i++) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
-        if (newFreq < 1500) break;
+        if (newFreq < 1500) {
+           broken = true;
+           break;
+        }
       }
-      println("End Time " + currentGlobalTime); 
+      if (!broken) {
+         currentGlobalTime = prevTime;
+         prevSample = currSample;
+      }
+      //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev)); 
       for (int i = 0; i < imgWidth; i++) {
         if (currPixel >= imgWidth * imgHeight) break;
         output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]); 
@@ -153,6 +156,8 @@ void processScanLines() {
       }
       lines++;
     }
+    println(seperators);
+  println(seperators.size());
  println(lines);
 }
 
