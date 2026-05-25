@@ -47,3 +47,68 @@ Planning how to get frequencies, readme
 60 min: Researching how FFT tells samples from different sin wave samples apart, overlapping windows, and increase samples per sin wave for proper FFT
 
 10 min: Added the horizontal sync pulse
+
+### 2026-05-17 - Proposal/Planning
+
+10 min: Detailed proposal for encoding with testing 
+
+20 min: Planned for how to implement color transmission through regular, sequential color transmission
+
+### 2026-05-18 - Coding
+
+30 min: Looking at VIS description and researching binary representation vs byte, purpose of parity bit, and more
+
+30 min: refactoring previous code to enable VIS insertion
+
+### 2026-05-19 - Coding
+
+45 min: Finishing VIS, debugging Array Out of Bounds error, and VIS helper functions
+
+30 min: Rewrote functions to make VIS bytes and other bytes compatible
+
+
+### 2026-05-20 - Coding
+
+10 min: Test if increasing heap mem solves OOM, failed
+
+10 min: Debug print statements, arraylist OOM
+
+10 min: Research using different type of input streams
+
+20 min: Tried garbage cleaning before OOM error
+
+20 min: Testing encoded audio against several different encoders and decoders
+
+20 min: Implementing color transmission and debugging wrong decoded image
+
+### 2026-05-21 - Coding
+
+20 min: Reading through code for error
+
+10 min: Rewriting indexing  
+
+30 min: View encoded SSTV audio files through audacity
+
+60 min: Using MMSSTV and VB Cable to get baseline decoder, legacy software conflicts with hardware, learning MMSSTV template and stats
+
+### 2026-05-22 - Testing
+
+20 min: Testing decoder with cases such as less amplitude and more samples to debug only left side of decoded working
+
+40 min: Debugging encoder by looking at porch vs porchless in audacity, and testing with decoders
+
+### 2026-05-23 - Testing
+
+40 min: Research how to read and manipulate sound to test encoder
+
+### 2026-05-24 - Coding
+
+30 min: Found encoder was writing in big-endian, supposed to be other way
+
+60 min: Attempting to debug why decoder suddenly didn't work with encoder anymore
+
+60 min: Researched way to do offline decoding separate from our decoder by reading documentation and forums for inputs, outputs, and streams | figuring out try throws | debugged why nothing was happening after analyzeSample()
+
+70 min: Researched phase acumulation through forums and wikis, Tried to understand logic, implementing into encoder
+
+20 min: Wrote wrong freq for header, fixed rounding error, encoder now works for all decoders
