@@ -42,3 +42,6 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-22 - Code update + debugging
 - ~20 min: Tried different version of code to see if frequencies would show up differently and correctly, no luck though so far
+
+### 2026-05-24 - Cleaning up code + more debugging
+- ~4 hrs: After spending time trying to understand more of William's decoder code, cleaning up everything, and adding comments, decoder still doesn't work. Trying with a 1:55 Martin M1 audio file results in the header not being found apparently...
