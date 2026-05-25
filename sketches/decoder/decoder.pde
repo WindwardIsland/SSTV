@@ -121,10 +121,13 @@ void processScanLines() {
     if (currentGlobalTime + 226.762 >= (inputFile.duration() * 1000.0)) break;
     float[] colors = new float[imgWidth * 3];
     float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
+    float syncPorch = getAvgFreq(0.572, currSample, currentGlobalTime, true);
+    
     for (int i = 0; i < 1000000; i++) { //Forces getting past Sync Freq (if it's there)
       float newFreq = getAvgFreq(0.001, currSample, currentGlobalTime, true);
-      if (newFreq > 1300) break;
+      if (newFreq > 1450) break;
     }
+    
     //println("Time " + currentGlobalTime);
     for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
       for (int j = 0; j < imgWidth; j++) {
@@ -140,9 +143,10 @@ void processScanLines() {
     float prevSample = currSample;
     boolean broken = false;
     boolean lineBreak = false;
+    
     for (int i = 0; i < 200; i++) { //Forces getting past Sync Freq (if it's there)
       float newFreq = getAvgFreq(0.01, currSample, currentGlobalTime, true);
-      if (newFreq < 1500) {
+      if (newFreq < 1300) {
         broken = true;
         break;
       }
@@ -235,7 +239,7 @@ float getHighestFreq (float[] arr) {
   float interpolatedFreq = (interpolatedFreqInd * sr) / (numBands * 2);
   float secondInterFreq = (secondInterFreqInd * sr) / (numBands * 2);
   
-  if (interpolatedFreq < 500 || interpolatedFreq > 2000) return secondInterFreq;
+  if (interpolatedFreq < 1100 || interpolatedFreq > 2400) return secondInterFreq;
   return interpolatedFreq;
   //float freq = 0;
   //for (int i = 0; i < numBands; i++) {
