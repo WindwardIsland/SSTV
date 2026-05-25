@@ -22,7 +22,7 @@ import java.util.Arrays;
 
 //default argument values:
 static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "phase_accumulation.wav";
+static String OUTPUTFILENAME = "PA+Rounding.wav";
 float phase = 0; 
 
 void setup() {
@@ -246,94 +246,94 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   
   double time_for_pixel = 0.0004576; //seconds = 146ms/320, more samples per pixel does not help
   int samples_per_second = 44100; //CD samples 44100 times per second
-  int samples_this_pixel = (int)(time_for_pixel * (double)samples_per_second); //samples before casting: 20.180 | samples after casting: 20 | losing 57.6 samples per channel scanline
+  double samples_this_pixel = (time_for_pixel * (double)samples_per_second); //samples before casting: 20.180 | samples after casting: 20 | losing 57.6 samples per channel scanline
 
   double time_for_sync = 0.004862; //4.8 ms
-  int samples_for_sync = (int)(time_for_sync * (double)samples_per_second);
+  double samples_for_sync = (time_for_sync * (double)samples_per_second);
   
   double time_for_sync_porch = 0.000572; //seconds
-  int samples_for_sync_porch = (int)(time_for_sync_porch * (double)samples_per_second);
+  double samples_for_sync_porch = (time_for_sync_porch * (double)samples_per_second);
 
 
   int amplitude = 32000; //loudness, arbitrary number
 
-  short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync + img.height * 4 * samples_for_sync_porch];
+  short[] sin_wave = new short[(int)(3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync + img.height * 4 * samples_for_sync_porch)];
   //short[] sin_wave = new short[3 * samples_this_pixel * (img.height * img.width) + img.height * samples_for_sync];
   short sample;
   int count = 0;
 
   //iterate by row
   for (int row = 0; row < img.height; row++) {
-    for (int sample_idx = 0; sample_idx < samples_for_sync; sample_idx++) { //loop for every sample in sync
+    for (int sample_idx = 0; sample_idx < (int)samples_for_sync; sample_idx++) { //loop for every sample in sync
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
       maintain_phase(1200);
     } //sync pulse
-    count += samples_for_sync;
+    count += (int)samples_for_sync;
     
 
-    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+    for (int sample_idx = 0; sample_idx < (int)samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
       maintain_phase(1500);
     } //sync porch
-    count += samples_for_sync_porch;
+    count += (int)samples_for_sync_porch;
 
     
-    for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
+    for (int sample_idx = 0; sample_idx < (int)(samples_this_pixel * img.width); sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(green_frequency[row * img.width + sample_idx / samples_this_pixel]);
+      maintain_phase(green_frequency[(int)(row * img.width + sample_idx / samples_this_pixel)]);
     } //green
-    count += samples_this_pixel * img.width;
+    count += (int)(samples_this_pixel * img.width);
     
 
-    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+    for (int sample_idx = 0; sample_idx < (int)samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
       maintain_phase(1500);
     } //Separator pulse 1
-    count += samples_for_sync_porch;
+    count += (int)samples_for_sync_porch;
 
     
-    for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
+    for (int sample_idx = 0; sample_idx < (int)(samples_this_pixel * img.width); sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(blue_frequency[row * img.width + sample_idx / samples_this_pixel]);
+      maintain_phase(blue_frequency[(int)(row * img.width + sample_idx / samples_this_pixel)]);
     } //blue
-    count += samples_this_pixel * img.width;
+    count += (int)(samples_this_pixel * img.width);
     
 
-    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+    for (int sample_idx = 0; sample_idx < (int)samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
       maintain_phase(1500);
     } //Separator pulse 2
-    count += samples_for_sync_porch;
+    count += (int)samples_for_sync_porch;
 
     
-    for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
+    for (int sample_idx = 0; sample_idx < (int)(samples_this_pixel * img.width); sample_idx++) { //loop through all samples for pixels this scanline
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
-      maintain_phase(red_frequency[row * img.width + sample_idx / samples_this_pixel]);
+      maintain_phase(red_frequency[(int)(row * img.width + sample_idx / samples_this_pixel)]);
     } //red
-    count += samples_this_pixel * img.width;
+    count += (int)(samples_this_pixel * img.width);
     
 
-    for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
+    for (int sample_idx = 0; sample_idx < (int)samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
       sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
     
       maintain_phase(1500);
     } //Separator pulse 3
-    count += samples_for_sync_porch;
+    count += (int)samples_for_sync_porch;
 
   }
   
