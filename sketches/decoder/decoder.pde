@@ -76,7 +76,7 @@ void draw () {
     //if (!checkHeader()) exit();
     checkHeader();
     int VIS = checkVIS();
-    if (VIS != 44) {
+    if (VIS != 40) {
        println("Unsupported format. We support only Martin 2"); 
        exit();
     } else {
@@ -110,9 +110,6 @@ void draw () {
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  
-  //Martin M1 Format:
-  // Sync is 4.862 ms, G-B-R (in that order) is 146.432 ms respectively
   ArrayList<Integer> seperators = new ArrayList<>();
   for (int i = 1; i < frequencies.size(); i++) {
     if (frequencies.get(i) > 1300 && frequencies.get(i) < 1300) {
@@ -125,7 +122,7 @@ void processScanLines() {
   int lines = 0;
   float prevCurrentGT = currentGlobalTime;
     while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
-      if (currentGlobalTime + 445.874 >= (inputFile.duration() * 1000.0)) break;
+      if (currentGlobalTime + 226.762 >= (inputFile.duration() * 1000.0)) break;
       float[] colors = new float[imgWidth * 3];
       float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
       for (int i = 0; i < 1000000; i++) { //Forces getting past Sync Freq (if it's there)
@@ -135,7 +132,7 @@ void processScanLines() {
       //println("Time " + currentGlobalTime);
       for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
         for (int j = 0; j < imgWidth; j++) {
-          float freq = getAvgFreq(146.432/imgWidth, currSample, currentGlobalTime, true);
+          float freq = getAvgFreq(73.216/imgWidth, currSample, currentGlobalTime, true);
           //println(freq + " " + i + " Time: " + currentGlobalTime);
           colors[j + (i * imgWidth)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
         }
@@ -144,7 +141,7 @@ void processScanLines() {
         //println("After colors Time: " + (currentGlobalTime - (prevCurrentGT + (73.79 * i))));
       }
       for (int i = 0; i < 10000; i++) { //Forces getting past Sync Freq (if it's there)
-        float newFreq = getAvgFreq(0.01, currSample, currentGlobalTime, true); 
+        float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (newFreq < 1500) break;
       }
       for (int i = 0; i < imgWidth; i++) {
