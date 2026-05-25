@@ -179,41 +179,63 @@ float getHighestFreq (float[] arr) {
   float secondHighest = 0;
   float secondInd = 0;
   
-  float leftAmp = 0;
-  int leftInd = 0;
-  float rightAmp = 0;
-  int rightInd = 0;
+  float highLeftAmp = 0;
+  int highLeftInd = 0;
+  float highRightAmp = 0;
+  int highRightInd = 0;
+  
+  float secondHighLeftAmp = 0;
+  int secondHighLeftInd = 0;
+  float secondHighRightAmp = 0;
+  int secondHighRightInd = 0;
   
   float interpolatedFreqInd = 0;
+  float secondInterFreqInd = 0;
   
   for (int i = 0; i < numBands - 1; i++) {
     //println(arr[i]);
     if (arr[i] > highestAmp) {
       secondHighest = highestAmp;
       secondInd = highestInd;
+      
+      secondHighLeftInd = (int)max(0, secondInd - 1);
+      secondHighLeftAmp = arr[secondHighLeftInd];
+      
+      secondHighRightInd = (int)min(arr.length - 1, secondInd + 1);
+      secondHighRightAmp = arr[secondHighRightInd];
+      
+      //------------------------//
+      
       highestAmp = arr[i];
       highestInd = i;
       
-      leftInd = max(0, i - 1);
-      leftAmp = arr[leftInd];
+      highLeftInd = max(0, i - 1);
+      highLeftAmp = arr[highLeftInd];
 
-      rightInd = min(arr.length - 1, i + 1);
-      rightAmp = arr[rightInd];
+      highRightInd = min(arr.length - 1, i + 1);
+      highRightAmp = arr[highRightInd];
     }
   }
   
   
-  float ampSum = leftAmp + highestAmp + rightAmp;
-  if (ampSum == 0) interpolatedFreqInd = 0;
+  float highestAmpSum = highLeftAmp + highestAmp + highRightAmp;
+  if (highestAmpSum == 0) interpolatedFreqInd = 0;
   
-  interpolatedFreqInd = ((rightAmp - leftAmp) / ampSum) + highestInd;
+  interpolatedFreqInd = ((highRightAmp - highLeftAmp) / highestAmpSum) + highestInd;
+  
+  //---------------------------------//
+  
+  float secondHighAmpSum = secondHighLeftAmp + secondHighest + secondHighRightAmp;
+  if (secondHighAmpSum == 0) secondInterFreqInd = 0;
+  
+  secondInterFreqInd = ((secondHighRightAmp - secondHighLeftAmp) / secondHighAmpSum) + secondInd;
   
   int sr = inputFile.sampleRate();
-  float highestFreq = (highestInd * sr) / (2 * numBands);
-  float secondHighestFreq = (secondInd * sr) / (2 * numBands);
-  float interpolatedFreq = (interpolatedFreqInd * sr) / (2 * numBands);
   
-  if (interpolatedFreq < 500 || interpolatedFreq > 2000) return secondHighestFreq;
+  float interpolatedFreq = (interpolatedFreqInd * sr) / (numBands * 2);
+  float secondInterFreq = (secondInterFreqInd * sr) / (numBands * 2);
+  
+  if (interpolatedFreq < 500 || interpolatedFreq > 2000) return secondInterFreq;
   return interpolatedFreq;
   //float freq = 0;
   //for (int i = 0; i < numBands; i++) {
@@ -237,7 +259,11 @@ void removeLeadingZeros() {
   }
 }
 
-float getAvgFreq(float amountTime, int startSample, float currTime, boolean updateCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
+float getAvgFreq(float amountTime, int startSample, float currTime, boolean updateCurrSample) { 
+  //AmountTime = Amount of time to average
+  //startSample = usually currSample
+  //currTime = time to start from (usually times.get(currSample))
+  //updateCurrSample = if currSample is used. Basically, is it looking forward and not being updated, or updating the counter?
   //println("New one");
   float freqSum = 0;
   int totalNumFreqs = 0;
