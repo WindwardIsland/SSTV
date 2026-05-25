@@ -9,7 +9,7 @@ ArrayList<Float> frequencies;
 ArrayList<Float> times;
 int second = 0;
 int startTime;
-int currSample = 0; 
+int currSample = 0;
 int numBands = 512;
 float[] fileData;
 float[] spec;
@@ -34,7 +34,7 @@ void setup() {
     println("Parsing argument error;");
     return;
   }
-  
+
   inputFile = new SoundFile(this, INPUTFILENAME); //Change test later to actually use names.
   frequencyArrs = new ArrayList<>();
   frequencies = new ArrayList<>();
@@ -48,6 +48,7 @@ void setup() {
   spec = new float[numBands];
   inputFile.rate(0.5);
 }
+
 void draw () {
   if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
     if (!done) {
@@ -90,7 +91,7 @@ void draw () {
     int currPosFrame = inputFile.positionFrame();
     //println("BEFORE: " + currPosFrame);
     frequencies.add(getHighestFreq(spec) * 2);
-    System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
+    //System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
@@ -141,7 +142,7 @@ void processScanLines() {
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
-           break;
+          break;
         }
       }
       }
@@ -163,30 +164,79 @@ float getHighestFreq (float[] arr) {
   float highestInd = 0;
   float secondHighest = 0;
   float secondInd = 0;
-  for (int i = 0; i < numBands; i++) {
+  
+  float highLeftAmp = 0;
+  int highLeftInd = 0;
+  float highRightAmp = 0;
+  int highRightInd = 0;
+  
+  float secondHighLeftAmp = 0;
+  int secondHighLeftInd = 0;
+  float secondHighRightAmp = 0;
+  int secondHighRightInd = 0;
+  
+  float interpolatedFreqInd = 0;
+  float secondInterFreqInd = 0;
+  
+  for (int i = 0; i < numBands - 1; i++) {
     //println(arr[i]);
-      if (arr[i] > highestAmp) {
-        secondHighest = highestAmp;
-        secondInd = highestInd;
-          highestAmp = arr[i];
-          highestInd = i;
-      }
+    if (arr[i] > highestAmp) {
+      secondHighest = highestAmp;
+      secondInd = highestInd;
+      
+      secondHighLeftInd = (int)max(0, secondInd - 1);
+      secondHighLeftAmp = arr[secondHighLeftInd];
+      
+      secondHighRightInd = (int)min(arr.length - 1, secondInd + 1);
+      secondHighRightAmp = arr[secondHighRightInd];
+      
+      //------------------------//
+      
+      highestAmp = arr[i];
+      highestInd = i;
+      
+      highLeftInd = max(0, i - 1);
+      highLeftAmp = arr[highLeftInd];
+
+      highRightInd = min(arr.length - 1, i + 1);
+      highRightAmp = arr[highRightInd];
+    }
   }
-  if ((highestInd * inputFile.sampleRate()) / (2*numBands) < 500 || (highestInd * inputFile.sampleRate()) / (2*numBands) > 2000) return (secondInd * inputFile.sampleRate()) / (2*numBands);
-  return (highestInd * inputFile.sampleRate()) / (2*numBands);
+  
+  
+  float highestAmpSum = highLeftAmp + highestAmp + highRightAmp;
+  if (highestAmpSum == 0) interpolatedFreqInd = 0;
+  
+  interpolatedFreqInd = ((highRightAmp - highLeftAmp) / highestAmpSum) + highestInd;
+  
+  //---------------------------------//
+  
+  float secondHighAmpSum = secondHighLeftAmp + secondHighest + secondHighRightAmp;
+  if (secondHighAmpSum == 0) secondInterFreqInd = 0;
+  
+  secondInterFreqInd = ((secondHighRightAmp - secondHighLeftAmp) / secondHighAmpSum) + secondInd;
+  
+  int sr = inputFile.sampleRate();
+  
+  float interpolatedFreq = (interpolatedFreqInd * sr) / (numBands * 2);
+  float secondInterFreq = (secondInterFreqInd * sr) / (numBands * 2);
+  
+  if (interpolatedFreq < 1100 || interpolatedFreq > 2400) return secondInterFreq;
+  return interpolatedFreq;
   //float freq = 0;
   //for (int i = 0; i < numBands; i++) {
   //    freq += ((i * inputFile.sampleRate()) / (2*numBands)) * arr[i];
   //}
   //return freq;
 }
+
 void removeLeadingZeros() {
   //printFreqArr();
   //exit();
   for (int i = 0; i < frequencies.size(); i++) {
     if (frequencies.get(i) > 1800 && frequencies.get(i) < 2000) {
       //println(getHighestFreq(frequencies.get(i)));
-       break;
+      break;
     } else {
       frequencies.remove(i);
       times.remove(i);
@@ -194,24 +244,30 @@ void removeLeadingZeros() {
     }
   }
 }
-float getAvgFreq(float amountTime, int startSample, float currTime, boolean useCurrSample) { //AmountTime = Amount of time to average, startSample = usually currSample, currTime = time to start from (usually times.get(currSample)), useCurrSample = if currSample is used. Basically, is it looking forward and not be saved, or increnting the counter?
+
+float getAvgFreq(float amountTime, int startSample, float currTime, boolean updateCurrSample) { 
+  //AmountTime = Amount of time to average
+  //startSample = usually currSample
+  //currTime = time to start from (usually times.get(currSample))
+  //updateCurrSample = if currSample is used. Basically, is it looking forward and not being updated, or updating the counter?
   //println("New one");
-  float avgFreq = 0;
-  int numAdd = 0;
+  float freqSum = 0;
+  int totalNumFreqs = 0;
   //println(times.get(startSample));
   while (times.get(startSample) <= amountTime + currTime) {
     //println(" Time: " + (times.get(startSample)));
-     numAdd++;
-     avgFreq += frequencies.get(startSample);
-     startSample++;
-     if (useCurrSample) currSample++;
-     //println("RAN");
+    totalNumFreqs++;
+    freqSum += frequencies.get(startSample);
+    startSample++;
+    if (updateCurrSample) currSample++;
+    //println("RAN");
   }
   currentGlobalTime += amountTime;
-  if (numAdd == 0) return frequencies.get(startSample);
+  if (totalNumFreqs == 0) return frequencies.get(startSample);
   //println(numAdd);
-  return avgFreq / numAdd;
+  return freqSum / totalNumFreqs;
 }
+
 int checkVIS() {
   int VIS = 0;
   float startBit = getAvgFreq(30, currSample, currentGlobalTime, false);
@@ -235,7 +291,7 @@ boolean checkHeader() {
   println(avgH1 + " " + avgMid + " " + avgH2);
   println(currentGlobalTime);
   while (1 == 1) { //Get rid of overhang of header on VIS (if it's there)
-    float newFreq = getAvgFreq(1,currSample, currentGlobalTime, true); 
+    float newFreq = getAvgFreq(1, currSample, currentGlobalTime, true);
     if (newFreq < 1400) break;
   }
   return false;
