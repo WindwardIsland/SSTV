@@ -64,7 +64,7 @@ void setup() {
   frameRate(5000);
   startTime = millis();
   spec = new float[numBands];
-  
+  inputFile.rate(0.5);
 }
 void draw () {
   if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
@@ -101,8 +101,8 @@ void draw () {
     fft.analyze(spec); //DO MORE RESEARCH
     int currPosFrame = inputFile.positionFrame();
     //println("BEFORE: " + currPosFrame);
-    frequencies.add(getHighestFreq(spec));
-    //System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec)), inputFile.positionFrame() / 44.1);
+    frequencies.add(getHighestFreq(spec) * 2);
+    System.out.printf("Freq: %.4f Time: %7f\n",  (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
@@ -110,14 +110,14 @@ void draw () {
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  ArrayList<Integer> seperators = new ArrayList<>();
-  for (int i = 1; i < frequencies.size(); i++) {
-    if (frequencies.get(i) > 1300 && frequencies.get(i) < 1300) {
-       seperators.add(i); 
-    }
-  }
-  println(seperators);
-  println(seperators.size());
+  //ArrayList<Integer> seperators = new ArrayList<>();
+  //for (int i = 1; i < frequencies.size(); i++) {
+  //  if (frequencies.get(i) > 500 && frequencies.get(i) < 2000) {
+  //     seperators.add(i); 
+  //  }
+  //}
+  //println(seperators);
+  //println(seperators.size());
   int currPixel = 0;
   int lines = 0;
   float prevCurrentGT = currentGlobalTime;
@@ -144,6 +144,7 @@ void processScanLines() {
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (newFreq < 1500) break;
       }
+      println("End Time " + currentGlobalTime); 
       for (int i = 0; i < imgWidth; i++) {
         if (currPixel >= imgWidth * imgHeight) break;
         output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]); 
@@ -181,7 +182,7 @@ void removeLeadingZeros() {
   //printFreqArr();
   //exit();
   for (int i = 0; i < frequencies.size(); i++) {
-    if (frequencies.get(i) > 500 && frequencies.get(i) < 2000) {
+    if (frequencies.get(i) > 1800 && frequencies.get(i) < 2000) {
       //println(getHighestFreq(frequencies.get(i)));
        break;
     } else {
