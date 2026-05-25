@@ -49,3 +49,4 @@ This document must be updated daily every time you finish a work session.
 
 ### 2026-05-25 - Using William's decoder code + more debugging
 - ~30 min: Scrapped old code and used William's decoder code instead; decoder slightly works but image is very washed out and wonky, will try interpolating loud frequencies + reading from audio file directly instead of real-time decoding
+- ~30 min: Interpolated highest freq and tested, didn't yield that much better results, although leader tone freqs are a bit more accurate
