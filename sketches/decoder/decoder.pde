@@ -138,12 +138,23 @@ void processScanLines() {
        float prevSample = currSample;
        boolean broken = false;
        boolean lineBreak = false;
-      for (int i = 0; i < 226782; i++) { //Forces getting past Sync Freq (if it's there)
+      for (int i = 0; i < 200; i++) { //Forces getting past Sync Freq (if it's there)
+        float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
+        if (newFreq < 1500) {
+          broken = true;
+           break;
+        }
+      }
+      if (!broken) {
+         currentGlobalTime -= 10;
+         while (times.get(currSample) >= currentGlobalTime) currSample--;
+         for (int i = 0; i < 1000; i++) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
            break;
         }
+      }
       }
       //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev)); 
       for (int i = 0; i < imgWidth; i++) {
