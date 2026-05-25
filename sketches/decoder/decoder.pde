@@ -91,7 +91,7 @@ void draw () {
     int currPosFrame = inputFile.positionFrame();
     //println("BEFORE: " + currPosFrame);
     frequencies.add(getHighestFreq(spec) * 2);
-    //System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
+    System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
@@ -123,6 +123,13 @@ void processScanLines() {
         //println("After One Color " + " Time: " + (currentGlobalTime - prevCurrentGT));
         //println("After colors Time: " + (currentGlobalTime - (prevCurrentGT + (73.79 * i))));
       }
+      for (int i = 0; i < imgWidth; i++) {
+        if (currPixel >= imgWidth * imgHeight) break;
+        output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]); 
+        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
+        currPixel++;
+      }
+      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
        float prevTime = currentGlobalTime;
        float prevSample = currSample;
        boolean broken = false;
@@ -134,11 +141,13 @@ void processScanLines() {
            break;
         }
       }
+      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) broken = true;
       if (!broken) {
         println("NOT BROKEN");
          currentGlobalTime -= 30;
          while (times.get(currSample) >= currentGlobalTime) currSample--;
          for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
+         if (currSample >= times.size()) break;
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
         if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
@@ -147,12 +156,6 @@ void processScanLines() {
       }
       }
       println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev)); 
-      for (int i = 0; i < imgWidth; i++) {
-        if (currPixel >= imgWidth * imgHeight) break;
-        output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]); 
-        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
-        currPixel++;
-      }
       if (lineBreak) currPixel += imgWidth;
       lines++;
     }
