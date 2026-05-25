@@ -111,6 +111,7 @@ void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
   ArrayList<Float> seperators = new ArrayList<>();
+  float startTime = currentGlobalTime;
   int currPixel = 0;
   int lines = 0;
   float prevCurrentGT = currentGlobalTime;
@@ -136,16 +137,13 @@ void processScanLines() {
        float prevTime = currentGlobalTime;
        float prevSample = currSample;
        boolean broken = false;
-      for (int i = 0; i < 2276; i++) { //Forces getting past Sync Freq (if it's there)
+       boolean lineBreak = false;
+      for (int i = 0; i < 226782; i++) { //Forces getting past Sync Freq (if it's there)
         float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
+        if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
-           broken = true;
            break;
         }
-      }
-      if (!broken) {
-         currentGlobalTime = prevTime;
-         prevSample = currSample;
       }
       //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev)); 
       for (int i = 0; i < imgWidth; i++) {
@@ -154,6 +152,7 @@ void processScanLines() {
         //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
         currPixel++;
       }
+      if (lineBreak) currPixel += imgWidth;
       lines++;
     }
     println(seperators);
