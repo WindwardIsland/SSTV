@@ -22,7 +22,8 @@ import java.util.Arrays;
 
 //default argument values:
 static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "little_endian_with_porch_and_more_precise_timing.wav";
+static String OUTPUTFILENAME = "phase_accumulation.wav";
+float phase = 0; 
 
 void setup() {
 //default argument values:
@@ -95,6 +96,17 @@ short[] get_vis_samples() {
   return sin_wave;
 }
 
+/*
+How to acrue phase:
+  Keep track of index / samples_per_second;
+  Start index for next sample from there
+  -> But different frequencies
+  
+  so do d_theta = 2pi * freq * 1/sample_rate
+  phase += d_theta
+  phase
+*/
+
 void add_one_bit(short[] sin_wave, int bit_index) {
   int samples_per_second = 44100; //CD samples 44100 times per second
   int amplitude = 32000; //loudness, arbitrary number
@@ -103,8 +115,10 @@ void add_one_bit(short[] sin_wave, int bit_index) {
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
   for (int bit_idx = 0; bit_idx < samples_this_vis; bit_idx++) {
-    short sample = (short)(amplitude * sin(2 * PI * 1100 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    short sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx + bit_index * samples_this_vis] = sample;
+    
+    maintain_phase(1100);
   }
 
   return;
@@ -118,8 +132,10 @@ void add_zero_bit(short[] sin_wave, int bit_index) {
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
   for (int bit_idx = 0; bit_idx < samples_this_vis; bit_idx++) {
-    short sample = (short)(amplitude * sin(2 * PI * 1300 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    short sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx + bit_index * samples_this_vis] = sample;
+    
+    maintain_phase(1300);
   }
 
   return;
@@ -133,8 +149,10 @@ void add_start_or_end_bits(short[] sin_wave, int bit_index) {
   int samples_this_vis = (int)(time_for_vis * (double)samples_per_second);
 
   for (int bit_idx = 0; bit_idx < samples_this_vis; bit_idx++) {
-    short sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)bit_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    short sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[bit_idx + bit_index * samples_this_vis] = sample;
+    
+    maintain_phase(1200);
   }
 
   return;
@@ -193,20 +211,26 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
   int count = 0;
 
   for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++) {
-    sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[leader_idx] = sample;
+    
+    maintain_phase(1900);
   }
   count += samples_this_leader; //add leader part 1
 
   for (int break_idx = 0; break_idx < samples_this_break; break_idx++) {
-    sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)break_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[break_idx + count] = sample;
+    
+    maintain_phase(1200);
   }
   count += samples_this_break; //add break
 
   for (int leader_idx = 0; leader_idx < samples_this_leader; leader_idx++) {
-    sample = (short)(amplitude * sin(2 * PI * 1900 * ((float)leader_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+    sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[leader_idx + count] = sample;
+    
+    maintain_phase(1200);
   }
   master_sample_list.add(sin_wave); //add leader part 2
 } //create master array for header
@@ -241,57 +265,73 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   //iterate by row
   for (int row = 0; row < img.height; row++) {
     for (int sample_idx = 0; sample_idx < samples_for_sync; sample_idx++) { //loop for every sample in sync
-      sample = (short)(amplitude * sin(2 * PI * 1200 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //sync pulse
     count += samples_for_sync;
     
 
     for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
-      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //sync porch
     count += samples_for_sync_porch;
 
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * green_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //green
     count += samples_this_pixel * img.width;
     
 
     for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
-      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //Separator pulse 1
     count += samples_for_sync_porch;
 
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * blue_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //blue
     count += samples_this_pixel * img.width;
     
 
     for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
-      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //Separator pulse 2
     count += samples_for_sync_porch;
 
     
     for (int sample_idx = 0; sample_idx < samples_this_pixel * img.width; sample_idx++) { //loop through all samples for pixels this scanline
-      sample = (short)(amplitude * sin(2 * PI * red_frequency[row * img.width + sample_idx / samples_this_pixel] * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //red
     count += samples_this_pixel * img.width;
     
 
     for (int sample_idx = 0; sample_idx < samples_for_sync_porch; sample_idx++) { //loop for every sample in sync
-      sample = (short)(amplitude * sin(2 * PI * 1500 * ((float)sample_idx / (float)samples_per_second))); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
+      sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
       sin_wave[sample_idx + count] = sample;
+    
+      maintain_phase(1200);
     } //Separator pulse 3
     count += samples_for_sync_porch;
 
@@ -300,7 +340,14 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
   master_sample_list.add(sin_wave); //add 1 sync + image scanline + 4 porch/separator
 } //create master array for scanline
 
-
+void maintain_phase(int target_freq){
+  double delta_phase = 2.0 * PI * (double)target_freq / 44100.0; //44.1 KHz is samples per second
+  phase += delta_phase;
+  
+  if (phase >= 2.0 * PI) {
+    phase -= 2.0 * PI;
+  }
+}
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list) {
   //println("Passed call ckpt"); //passed
