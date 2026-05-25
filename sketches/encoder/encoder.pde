@@ -22,7 +22,7 @@ import java.util.Arrays;
 
 //default argument values:
 static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "PA+Rounding.wav";
+static String OUTPUTFILENAME = "PA+R+correctedheader.wav";
 float phase = 0; 
 
 void setup() {
@@ -230,7 +230,7 @@ void create_master_sample_array(ArrayList<short[]> master_sample_list) {
     sample = (short)(amplitude * sin(phase)); //standard sin formula, (float)i / (float)samples_per_second) to progress through sin
     sin_wave[leader_idx + count] = sample;
     
-    maintain_phase(1200);
+    maintain_phase(1900);
   }
   master_sample_list.add(sin_wave); //add leader part 2
 } //create master array for header
@@ -334,17 +334,20 @@ void create_master_sample_array(PImage img, ArrayList<short[]> master_sample_lis
       maintain_phase(1500);
     } //Separator pulse 3
     count += (int)samples_for_sync_porch;
-
   }
-  
   master_sample_list.add(sin_wave); //add 1 sync + image scanline + 4 porch/separator
+  
+  //short[] filler = new short[44100];
+  //master_sample_list.add(filler);
 } //create master array for scanline
 
 void maintain_phase(int target_freq){
   double delta_phase = 2.0 * PI * (double)target_freq / 44100.0; //44.1 KHz is samples per second
   phase += delta_phase;
   
-  phase = phase % (2*PI);
+  if (phase >= 2 * PI){
+    phase =- 2 * PI;
+  }
 }
 
 byte[] get_bytes(ArrayList<short[]> master_sample_list) {
