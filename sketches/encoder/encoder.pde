@@ -21,15 +21,18 @@ import java.io.*;
 import java.util.Arrays;
 
 //default argument values:
-static String INPUTFILENAME = "data/Rem_Wallpaper.jpg";
-static String OUTPUTFILENAME = "PA+R+correctedheader.wav";
+static String INPUTFILENAME = "data/rem.jpg";
+static String OUTPUTFILENAME = "encoded_audio.wav";
 float phase = 0; 
 
 void setup() {
-//default argument values:
-  PImage img = loadImage(INPUTFILENAME);
+  parseArgs();
+  
+  //default argument values:
+  PImage img = loadImage(sketchPath("data/input/") + INPUTFILENAME);
   //resize to Martin Size(320, 280)
   img.resize(320, 256);
+
   int size = img.width * img.height;  //~86000 for this img
   println("width: " + img.width + " | height: " + img.height + " | pixel count: " + size);
 
@@ -403,7 +406,7 @@ void write_to_wav(byte[] pcm_data, String OUTPUTFILENAME) {
   //must rewrite to not have OOM err but
   //cannot chunk because AudioInputStream expects the length; once it writes it also closes the file for further writing
 
-  File sketchpath = new File(dataPath("") + "/" + OUTPUTFILENAME);
+  File sketchpath = new File(sketchPath("data/output/") + OUTPUTFILENAME);
 
   AudioFormat frmt = new AudioFormat(44100, 16, 1, true, false); //16 is the sample bit depth, last-true is big endian should be false
   AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(pcm_data), frmt, pcm_data.length / frmt.getFrameSize());
