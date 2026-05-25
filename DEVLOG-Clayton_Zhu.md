@@ -110,3 +110,5 @@ Planning how to get frequencies, readme
 60 min: Researched way to do offline decoding separate from our decoder by reading documentation and forums for inputs, outputs, and streams | figuring out try throws | debugged why nothing was happening after analyzeSample()
 
 70 min: Researched phase acumulation through forums and wikis, Tried to understand logic, implementing into encoder
+
+20 min: Wrote wrong freq for header, fixed rounding error, encoder now works for all decoders
