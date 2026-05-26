@@ -4,5 +4,3 @@ encode:
 	processing cli --sketch=encoder --run -a ${ARGS}
 decode:
 	processing cli --sketch=decoder --run -a ${ARGS}
-spectrogram:
-	processing cli --sketch=spectrogram --run -a ${ARGS}
