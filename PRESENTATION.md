@@ -5,9 +5,7 @@ How do you hear an image?
 [Play Local SSTV Audio](sketches/decoder/data/input/encoded_audio.wav)
 
 SSTV is a method used by radio operators to transmit images over narrow radio bandwidths. It is often used by amatuer
- radio operators and the ISS to transmit images by broadcasting radio waves in tasks such as   
-
-emergency communications in off-grid areas.  
+radio operators and the ISS to transmit images by broadcasting radio waves in tasks such as emergency communications in off-grid areas.  
 
 The core mechanism behind SSTV relies on *frequency modulation*. When the signal is received: 
 1. We get the freuquency embedded in the signal
@@ -23,4 +21,15 @@ Below are the terms and their functionalities:
 comprised of 2 distinct parts:
 	- Leader tone (1900Hz, 300ms): Refering to both 1900Hz blocks
 	- Break tone (10Hz, 10ms)
-2. 
+2. VIS: The Vis informs the decoder which mode the image was encoded. It is made up of 10 bits, 7 of which's decimal conversion represents the mode. Listed below are 
+some different modes, each with their own times and codes:
+	- Martin M1 (our case; code=44; 300ms total)
+	- Martin M2 
+	- Scottie M1
+	- P120
+3. Sync: The sync is played before every image scanline depending on the mode at 1200Hz. Its purpose is to 
+properly align each image scanline.
+4. Porch: The porch allows the reciever to adjust to the increase in frequency from the Sync to the channel 
+scanlines by playing a shorter 1500Hz signal
+
+
