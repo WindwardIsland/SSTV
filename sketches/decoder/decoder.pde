@@ -112,6 +112,7 @@ void processScanLines() {
         if (newFreq > 1300) break;
       }
     }
+    float porch = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
     skipSync = false;
     //println("Time " + currentGlobalTime);
     for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
@@ -280,10 +281,10 @@ int checkVIS() {
   //println(startBit);
   for (int i = 0; i < 8; i++) {
     float freq = getAvgFreq(30, currSample, currentGlobalTime, true);
-    println("VIS Bit " + i  + " Freq: " + freq);
+    //println("VIS Bit " + i  + " Freq: " + freq);
     if (freq < 1200 && i != 7) {
       VIS += Math.pow(2, i);
-      println(Math.pow(2, i));
+      //println(Math.pow(2, i));
     }
   }
   return VIS;
