@@ -2,7 +2,7 @@
 
 How do you hear an image?
 
-[Play Local SSTV Audio](../sketches/decoder/data/input/encoded_audio.wav)
+[Play Local SSTV Audio](sketches/encoder/data/output)
 
 SSTV is a method used by radio operators to transmit images over narrow radio bandwidths. It is often used by amatuer
 radio operators and the ISS to transmit images by broadcasting radio waves in tasks such as emergency communications in off-grid areas.  
