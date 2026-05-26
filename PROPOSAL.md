@@ -11,11 +11,11 @@ Clayton Zhu, William Chen, Matthew Gultom
 
 # Intended usage:
 
-Run a processing sketch (using a makefile with `encode`, `decode`, and `spectrogram` targets) from the command line specifiying inputs and outputs with flags. When decoding, use `--output=` to specify the file name for the outputted image.
+Run a processing sketch (using a makefile with `encode` and `decode` targets) from the command line specifiying inputs and outputs with flags. Use `--input` to specify the file for the inputted audio/image and use `--output` to specify the file for the outputted audio/image.
  
 # Technical Details:
 
-We intend to encode and decode an image file from an audio file by using changes in frequency. As specified by the SSTV format for encoding, image data is taken and processed, color values are extracted into frequencies, and those frequencies are saved in a file. More specifically:
+We intend to encode and decode an image file from/to an audio file/image by using changes in frequency. As specified by the SSTV format for encoding/decoding, image data is taken and processed, color values are extracted into frequencies, and those frequencies are saved in a file. More specifically:
 
 ### SSTV's Parts:
 
@@ -23,7 +23,7 @@ A SSTV transmission is composed of four things, a **header, VIS, scanlines, and 
 
 The *header* is simply two tones before the start of a message, composed of two 300 ms 1900 Hz tones separated by one 1200 Hz tone for 10 ms. 
 
-What follows is the *VIS*, which is composed of one 30 ms start bit at 1200 Hz, then continues with a binary representation of a number that corresponds to a specific operating mode\*\*. This binary is little-endian (first bit = least signifgant), and has a parity bit.
+What follows is the *VIS*, which is composed of one 30 ms start bit at 1200 Hz, then continues with a binary representation of a number that corresponds to a specific operating mode\*\*. This binary is little-endian (first bit = least significant), and has a parity bit.
 
 \*\*There are many operating modes for SSTV, but the two most frequently used and common ones are *Martin M1* (primarily used in Europe) and *Scottie S1* (primarily used in the US). Although they share many similarities in encoding an image, Martin M1 is more suited for higher-quality images, while Scottie S1 is more suited for transmitting radio audio over long distances. Martin M1 also takes a bit longer to encode (a few seconds) than Scottie S1. Martin M1 uses the G-B-R pixel method of encoding, while Scottie S1 uses the R-B-G pixel method. Since we are not intending on sending audio between radio stations (obviously), we are going to incorporate the **Martin M1 operating mode**.
 
@@ -53,19 +53,22 @@ The first step should not be that difficult, as we have done similar things in c
 
 The second and third steps is where it may get challenging. Using the Sin Oscillator, we can change the frequency with the freq() command, play(), time the stop() command with mills(). We then have to save the frequencies, which will be difficult.  
 
-Regarding saving the frequencies:
-- It seems like we can save the bytes and write them to a file, however, this is currently in testing. An alternative method (which is a bit more complicated but is known to work) is the following below:
-    - Using the outputDevice() method as part of the Processing Sound library and the Java Sound API (which includes the AudioSystem and TargetDataLine classes), we can do the following:
+**UPDATE**: The sine waves to later be outputted to the audio file were done manually instead of using the Sin Oscillator class from the Processing Sound Library.
 
-        - Use `AudioSystem.getLine()` with a `DataLine.Info` object configured for your specific sound card
-        - Wrap the line in an `AudioInputStream` and use `AudioSystem.write()` to save the incoming bytes into a .wav file
-        - Basically, we output the device to a sound card on Linux, the Processing program takes the sound card as audio input, and then that can output the audio to a .wav file
+Regarding saving the frequencies:
+
+Using the Java Sound API, we can do the following:
+- Use the `AudioFormat` class to define the settings for the audio (sample rate, bits, channels, etc.) that we want to save to a file
+- Wrap a raw byte array (which consists of the raw audio data) into an `AudioInputStream`
+- We then use the `write()` function of `AudioSystem` to save that audio input stream to a .wav file
 
 ### Decoding
 
-For decoding, we will have to do three things: *take frequencies*, *identifiy scanlines*, and *turn frequencies into image data*. For eacn of these steps, we will do something distinctly different.
+For decoding, we will have to do three things: *take frequencies*, *identify scanlines*, and *turn frequencies into image data*. For each of these steps, we will do something distinctly different.
 
 For the first step, we intend to sample the audio file through using the Processing PitchDetector. This will be done through running the PitchDetector at a constant 1000 sample/second rate through the draw() function and frameRate(). At the end, there should be an array of frequencies, which can be used for the next step.
+
+**UPDATE**: The `PitchDetector` class doesn't seem to work very well when there's more than one frequency at a given sample. We instead used the `FFT` class (FFT, Fast Fourier Transform, is an algorithm that converts a signal from the time domain into the frequency domain. This is best exemplified through spectrograms, where you can view waveforms over time based on frequency, with varying colors and their brightness representing amplitude/volume of those frequencies) as it's more accurate in retrieving these frequencies.
 
 For identifying scanlines, one can just loop through the frequency array, looking for scanlines which appear as a 1200 Hz signal flanked by other signals. These should be relatively easy to find, as one can just loop through the frequency array to find it.
 
@@ -79,9 +82,13 @@ From there, the third step, turning frequencies into data, should not relatively
 - **2026-05-26 (Tuesday)**: Video presentation uploaded and final versions of code (debugged) committed by deadline
 These can be subject to change, depending on how we're doing with progress.
 
-- Encoding: Clayton/Matthew
-- Decoding: William
-- Spectrogram: William/Matthew
+- Encoding: Clayton
+    - Header/VIS
+    - WAV header + resizing image to meet SSTV guidelines
+    - Converting from grayscale to color
+    - Sync pulses (horizontal/vertical)
+- Decoding: William/Matthew
+- Spectrogram (this is *only* if we have time to spare)
 
 ### Encoding Timeline:
 1. 5/08 - 5/12: Research SSTV, familiarizing ourselves with different components, and how to work with those component (ie. purpose of header and whether its useful in non-radio, how to denote the mode, what libraries allows us to interact with audio)
@@ -89,13 +96,4 @@ These can be subject to change, depending on how we're doing with progress.
 3. 5/16 - 5/18: Add horizontal sync pulses and add other components in the header
 4. 5/19: Testing Encoded audio using online decoder
 5. 5/20 - 5/23: Patch any bugs found in decoder
-6. 5/24 -5/26: Organize information to present 
-
-
-- Encoding: Clayton
-    - Header/VIS
-    - WAV header + resizing image to meet SSTV guidelines
-    - Converting from grayscale to color
-    - Sync pulses (horizontal/vertical)
-- Decoding: William/Matthew
-- Spectrogram: Matthew (done only if we have time)
+6. 5/24 - 5/26: Organize information to present 

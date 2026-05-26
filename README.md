@@ -17,9 +17,9 @@ Requires the processing `Sound` library
 
 #### To Run:  
 
-1. Upload image/audio to Encoder/Decoder `data/input` or `data/output`
-2. In the sketches folder, run `make encode ARGS="--input <image in data/input> --output <audio in data/output>"`:
-3. In the sketches folder, run `make decode ARGS="--input <audio in data/input> --output <image to data/output>"`:
+1. Specify image/audio for Encoder/Decoder in `data/input` or `data/output`
+2. Run `make encode ARGS="--input <image in data/input> --output <audio in data/output>"`:
+3. Run `make decode ARGS="--input <audio in data/input> --output <image to data/output>"`:
 
 
 ### Resources/ References:
@@ -49,6 +49,6 @@ Requires the processing `Sound` library
 
 10. [How to deal with phase incontinuity](https://dsp.stackexchange.com/questions/83009/when-concatenating-sine-waves-how-do-i-phase-shift-in-order-to-prevent-pops-c)
 
-### [Link to presentation.md files](PRESENTATION.md)
+### [Link to presentation.md file](PRESENTATION.md)
 
 ### [Link to Presentation video](https://drive.google.com/file/d/1ChD8P0TsOaX3MIw-lnrWfi1_jG6_0EaE/view?usp=drive_link)
