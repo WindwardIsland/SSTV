@@ -36,3 +36,6 @@ Again tried the direct file method of sampling, but interpolated values to get a
 
 ### 2026-05-22
 Worked on a data to frequency converter function. It doesn't work so far, but that is mostly because the amount of saomples isn't large enough, so it forces samples to be used too fast. Took about two hours, though the sampling remains the main issue.
+
+### 2026-05-25
+Finished the project. Did some additional testing of things to do to increase the accuracy of the decoder, however those didn't seem to have that much of an effect. Namely, attempting to run back the currentGlobalTime in order to try to look for the sync lines doesn't really work if the program hadn't detected the syncLine in the first place. Additionally, worked on the decoder portion of the presentation and recorded it with the rest of the group. 

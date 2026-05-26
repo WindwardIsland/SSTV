@@ -145,6 +145,7 @@ void processScanLines() {
       float newFreq = getAvgFreq(0.001, currSample, currentGlobalTime, true);
       if (newFreq > 1300) break;
     }
+	
     float porch = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
     //println("Time " + currentGlobalTime);
     for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
@@ -168,7 +169,7 @@ void processScanLines() {
     if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
     boolean broken = false;
     boolean lineBreak = false;
-    for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
+    for (int i = 0; i < 2278; i++) { //Forces getting to Sync Freq (if it's there)
       float newFreq = getAvgFreq(0.01, currSample, currentGlobalTime, true);
       if (newFreq < 1500) {
         broken = true;
@@ -192,6 +193,7 @@ void processScanLines() {
         }
       }
     }
+    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
     //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev));
     if (lineBreak) currPixel += imgWidth;
     //lines++;
