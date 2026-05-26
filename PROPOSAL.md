@@ -97,3 +97,9 @@ These can be subject to change, depending on how we're doing with progress.
 4. 5/19: Testing Encoded audio using online decoder
 5. 5/20 - 5/23: Patch any bugs found in decoder
 6. 5/24 - 5/26: Organize information to present 
+
+### Decoding Timeline:
+1. 5/08 - 5/11: Initial research of SSTV and decoding techniques, researched Processing Sound library and tested its functions (as well as helping with resolving questions), additionally set up preliminary Processing sketches and a test function in each to prove that the sound library is installed.
+2. 5/12 - 5/15: Started work on decoder, looked at documentation for `PitchDetector` class and found it only works in the `draw()` function, tested code out with audio snippets, added decoding features such as reading the header, retrieving the frequency over a period of time, retrieving the VIS bits of the file, and improving synchronization with respect to current time
+3. 5/18 - 5/20: Switched out `PitchDetector` for `FFT` as the former didn't work very well for retrieving more than one frequency in a given sample, implemented sampling directly from audio file, didn't work so tried sampling directly in real-time by playing the audio and having FFT analyze it, and then decoding after
+4. 5/20 - 5/26: Finished up most decoder code and debugged, switched between old and new method of sampling/frequency analysis, real-time seems to be working most of the time, however decoded image looked very washed out and smeared. Implemented interpolation (barycentric algorithm) when retrieving frequencies with high amplitudes, frequency results were much better, but image looked smeared. Tried implementing zero-padding, but realized that code would have to be refactored to analyze not in real-time. Cleaned up code and prepped for presentation.
