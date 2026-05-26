@@ -49,6 +49,6 @@ Requires the processing `Sound` library
 
 10. [How to deal with phase incontinuity](https://dsp.stackexchange.com/questions/83009/when-concatenating-sine-waves-how-do-i-phase-shift-in-order-to-prevent-pops-c)
 
-### [Link to presentation.md files]()
+### [Link to presentation.md files](PRESENTATION.md)
 
-### [Link to Presentation video]()
+### [Link to Presentation video](https://drive.google.com/file/d/1ChD8P0TsOaX3MIw-lnrWfi1_jG6_0EaE/view?usp=drive_link)
