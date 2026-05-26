@@ -27,10 +27,10 @@ comprised of 2 distinct parts:
 conversion.  
  
 Listed below are some different modes, each with their own times and codes:
-	- Martin M1 (our case; code=44; 300ms total)
-	- Martin M2 
-	- Scottie M1
-	- P120
+- Martin M1 (our case; code=44; 300ms total)
+- Martin M2 
+- Scottie M1
+- P120
 
 3. Sync: The sync is played before every image scanline depending on the mode at 1200Hz. Its purpose is to 
 properly align each image scanline.
