@@ -35,6 +35,15 @@ properly align each image scanline.
 4. Porch: The porch allows the reciever to adjust to the increase in frequency from the Sync to the channel 
 scanlines by playing a shorter 1500Hz signal
 
+![SSTV image scanlines](https://101-things.readthedocs.io/en/latest/_images/martin.png)
+
+5. Channel Scanlines: The scan line takes a frequency and converts it to a color for all pixels in the 
+image row over [1500, 2300] Hz.
+	- The frequency varies on the pixel's color and how long each color channel is scanned depends
+on the mode
+	- For color transmission, it is convention to sequentially list the frequencies sequentially 
+with Martin M1 following GBR
+
 ## Encoder tie-in
 
 To write frequency to file:
@@ -45,6 +54,3 @@ To write frequency to file:
 	- `delta_phase = 2 * PI * freq / sampling_rate` 
 	- `phase += delta_phase`
 
-# SSTV scanlines
-
-The scanline scan
