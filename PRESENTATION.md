@@ -16,13 +16,16 @@ The core mechanism behind SSTV relies on *frequency modulation*. When the signal
 
 ![SSTV Structure diagram](https://vu2nsb.com/wp-content/uploads/2020/02/Vertical-Interval-Sync.png)  
 
-Below are the terms and their functionalities:
+Terms and functionalities:
 1. Header: The header's purpose is to enable radio receivers to recognize an incoming signal as SSTV.It is 
 comprised of 2 distinct parts:
 	- Leader tone (1900Hz, 300ms): Refering to both 1900Hz blocks
 	- Break tone (10Hz, 10ms)
-2. VIS: The Vis informs the decoder which mode the image was encoded. It is made up of 10 bits, 7 of which's decimal conversion represents the mode. Listed below are 
-some different modes, each with their own times and codes:
+2. VIS: The Vis informs the decoder which mode the image was encoded. It is made up of 10 frequencies.
+7 of those frequencies represents the mode through either 1100Hz(1) or 1300Hz(0) in their decimal 
+conversion.  
+ 
+Listed below are some different modes, each with their own times and codes:
 	- Martin M1 (our case; code=44; 300ms total)
 	- Martin M2 
 	- Scottie M1
@@ -32,4 +35,16 @@ properly align each image scanline.
 4. Porch: The porch allows the reciever to adjust to the increase in frequency from the Sync to the channel 
 scanlines by playing a shorter 1500Hz signal
 
+## Encoder tie-in
 
+To write frequency to file:
+1. Get `num_samples = samples_per_second * time_played`
+2. Simplified conversion frequency to samples: `sample = amplitude * sin(2 * PI * <freq> * (bit_idx / sampling_rate))`
+3. Actual conversion: 
+	- `sample = amplitude * sin(phase)`
+	- `delta_phase = 2 * PI * freq / sampling_rate` 
+	- `phase += delta_phase`
+
+# SSTV scanlines
+
+The scanline scan
