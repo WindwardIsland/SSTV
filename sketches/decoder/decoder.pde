@@ -25,7 +25,7 @@ ArrayList<Float> frequencies;
 ArrayList<Float> times;
 int startTime;
 int currSample = 0;
-int numBands = 256;
+int numBands = 512;
 //float[] fileData;
 float[] spec;
 
@@ -95,7 +95,7 @@ void draw () {
       checkHeader();
       int VIS = checkVIS();
       if (VIS != 40 && VIS != 44) {
-        println("Unsupported format. We support only Martin M1/M2");
+        //println("Unsupported format. We support only Martin M1/M2");
         exit();
       } else if (VIS == 40) {
         imgHeight = 256;
@@ -134,24 +134,19 @@ void draw () {
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  boolean skipSync = false;
   int currPixel = 0;
   int lines = 0;
   while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
     if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
     float prev = currentGlobalTime;
     float[] colors = new float[imgWidth * 3];
+    float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
 
-    if (!skipSync) {
-      getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
-
-      for (int i = 0; i < 1000000; i++) { //Forces getting past Sync Freq (if it's there)
-        float newFreq = getAvgFreq(0.001, currSample, currentGlobalTime, true);
-        if (newFreq > 1300) break;
-      }
+    for (int i = 0; i < 1000000; i++) { //Forces getting past Sync Freq (if it's there)
+      float newFreq = getAvgFreq(0.001, currSample, currentGlobalTime, true);
+      if (newFreq > 1300) break;
     }
 
-    skipSync = false;
     //println("Time " + currentGlobalTime);
     for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
       for (int j = 0; j < imgWidth; j++) {
@@ -198,7 +193,6 @@ void processScanLines() {
       }
     }
 
-    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
     //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev));
     if (lineBreak) currPixel += imgWidth;
     lines++;
