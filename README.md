@@ -13,7 +13,7 @@ Implementing working Slow Scan Television (SSTV) encoders and decoders.
 
 To Run:  
 
-1. Upload image/audio to Encoder/Decoder `data/input` or `data/output`
+1. Specify image/audio for Encoder/Decoder in `data/input` or `data/output`
 2. Run `make encode ARGS="--input <image in data/input> --output <audio in data/output>"`:
 3. Run `make decode ARGS="--input <audio in data/input> --output <image to data/output>"`:
 
