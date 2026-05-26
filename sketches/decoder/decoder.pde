@@ -30,8 +30,8 @@ int numBands = 512;
 float[] spec;
 
 //default argument values:
-String INPUTFILENAME = "input.wav";
-String OUTPUTFILENAME = "decoded.png";
+String INPUTFILENAME = "input/input.wav";
+String OUTPUTFILENAME = "output/decoded.png";
 
 PImage output;
 boolean done = false;
