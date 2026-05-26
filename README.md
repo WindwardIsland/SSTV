@@ -18,8 +18,8 @@ Requires the processing `Sound` library
 #### To Run:  
 
 1. Upload image/audio to Encoder/Decoder `data/input` or `data/output`
-2. Run `make encode ARGS="--input <image in data/input> --output <audio in data/output>"`:
-3. Run `make decode ARGS="--input <audio in data/input> --output <image to data/output>"`:
+2. In the sketches folder, run `make encode ARGS="--input <image in data/input> --output <audio in data/output>"`:
+3. In the sketches folder, run `make decode ARGS="--input <audio in data/input> --output <image to data/output>"`:
 
 
 ### Resources/ References:
