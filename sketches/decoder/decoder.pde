@@ -10,7 +10,7 @@ ArrayList<Float> times;
 int second = 0;
 int startTime;
 int currSample = 0;
-int numBands = 512;
+int numBands = 256;
 float[] fileData;
 float[] spec;
 
@@ -21,7 +21,7 @@ String OUTPUTFILENAME = "decoded.png";
 PImage output;
 boolean done = false;
 float currentGlobalTime = 0;
-int imgHeight,imgWidth;
+int imgHeight, imgWidth;
 float colorTime;
 void setup() {
   size(320, 256); //max image resolution for SSTV Martin M1 operating mode encoding/decoding
@@ -52,46 +52,45 @@ void setup() {
 void draw () {
   if ((inputFile.percent() == 0.0 && millis() >= startTime + 1000) || done) {
     if (!done) {
-      println("Started processing now.");   
-    noLoop();
-    removeLeadingZeros();
-    currentGlobalTime = times.get(0);
-    //if (!checkHeader()) exit();
-    checkHeader();
-    int VIS = checkVIS();
-    if (VIS != 40 && VIS != 44) {
-       println("Unsupported format. We support only Martin 2"); 
-       exit();
-    } else if (VIS == 40){
-      imgHeight = 256;
-      imgWidth = 320;
-      colorTime = 73.216;
-       println("Martin M2 recognized."); 
-    } else if (VIS == 44) {
-      imgHeight =  256;
-      imgWidth = 320;
-      colorTime = 146.432;
-      println("Martin M1 recognized."); 
-    }
-  //Martin M2 Format:
-  // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  output = createImage(imgWidth,imgHeight,RGB); //Hard-coding Martin M2 size for now, will change
-  output.loadPixels();
-  println("Time: " + currentGlobalTime);
-  processScanLines();
-  output.updatePixels();
-  image(output,0,0);
-  save(OUTPUTFILENAME);
-  //for (int i = 0; i < output.height * output.width; i++) {
-  //   println("Red: " + red(output.pixels[i]) + " Blue: " + blue(output.pixels[i]) + " Green: " + green(output.pixels[i]));
-  //}
+      println("Started processing now.");
+      noLoop();
+      removeLeadingZeros();
+      currentGlobalTime = times.get(0);
+      checkHeader();
+      int VIS = checkVIS();
+      if (VIS != 40 && VIS != 44) {
+        println("Unsupported format. We support only Martin 2");
+        exit();
+      } else if (VIS == 40) {
+        imgHeight = 256;
+        imgWidth = 320;
+        colorTime = 73.216;
+        println("Martin M2 recognized.");
+      } else if (VIS == 44) {
+        imgHeight =  256;
+        imgWidth = 320;
+        colorTime = 146.432;
+        println("Martin M1 recognized.");
+      }
+      //Martin M2 Format:
+      // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
+      output = createImage(imgWidth, imgHeight, RGB); //Hard-coding Martin M2 size for now, will change
+      output.loadPixels();
+      println("Time: " + currentGlobalTime);
+      processScanLines();
+      output.updatePixels();
+      image(output, 0, 0);
+      save(OUTPUTFILENAME);
+      //for (int i = 0; i < output.height * output.width; i++) {
+      //   println("Red: " + red(output.pixels[i]) + " Blue: " + blue(output.pixels[i]) + " Green: " + green(output.pixels[i]));
+      //}
     }
   } else {
     fft.analyze(spec); //DO MORE RESEARCH
     int currPosFrame = inputFile.positionFrame();
     //println("BEFORE: " + currPosFrame);
     frequencies.add(getHighestFreq(spec) * 2);
-    System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
+    //System.out.printf("Freq: %.4f Time: %7f\n", (getHighestFreq(spec) * 2), inputFile.positionFrame() / 44.1);
     times.add(inputFile.positionFrame() / 44.1);
     //if (currPosFrame == inputFile.positionFrame()) println("TRUE");
   }
@@ -99,67 +98,71 @@ void draw () {
 void processScanLines() {
   //Martin M2 Format:
   // Sync is 4.862 ms, G-B-R (in that order) is 73.216 ms respectively
-  ArrayList<Float> seperators = new ArrayList<>();
-  float startTime = currentGlobalTime;
+  boolean skipSync = false;
   int currPixel = 0;
   int lines = 0;
-    while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
-      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
-      float prev = currentGlobalTime;
-      float[] colors = new float[imgWidth * 3];
-      float syncFreq = getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
+  while (currentGlobalTime < (inputFile.duration() * 1000.0)) {
+    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
+    float prev = currentGlobalTime;
+    float[] colors = new float[imgWidth * 3];
+    if (!skipSync) {
+      getAvgFreq(4.862, currSample, currentGlobalTime, true); //Advances past the Sync Freq
       for (int i = 0; i < 1000000; i++) { //Forces getting past Sync Freq (if it's there)
-        float newFreq = getAvgFreq(0.001,currSample, currentGlobalTime, true); 
+        float newFreq = getAvgFreq(0.001, currSample, currentGlobalTime, true);
         if (newFreq > 1300) break;
       }
-      //println("Time " + currentGlobalTime);
-      for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
-        for (int j = 0; j < imgWidth; j++) {
-          float freq = getAvgFreq(colorTime/imgWidth, currSample, currentGlobalTime, true);
-          //println(freq + " " + i + " Time: " + currentGlobalTime);
-          colors[j + (i * imgWidth)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
-        }
-        float colorSep = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
-        //println("After One Color " + " Time: " + (currentGlobalTime - prevCurrentGT));
-        //println("After colors Time: " + (currentGlobalTime - (prevCurrentGT + (73.79 * i))));
+    }
+    skipSync = false;
+    //println("Time " + currentGlobalTime);
+    for (int i = 0; i < 3; i++) { //R-G-B happens three times, for same time each
+      for (int j = 0; j < imgWidth; j++) {
+        float freq = getAvgFreq(colorTime/imgWidth, currSample, currentGlobalTime, true);
+        //println(freq + " " + i + " Time: " + currentGlobalTime);
+        colors[j + (i * imgWidth)] = (freq - 1500.0) * (256.0 / (2300.0-1500.0));
       }
-      for (int i = 0; i < imgWidth; i++) {
-        if (currPixel >= imgWidth * imgHeight) break;
-        output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]); 
-        //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
-        currPixel++;
+      float colorSep = getAvgFreq(0.572, currSample, currentGlobalTime, true); //Advances past the Color Sep Freq
+      //println("After One Color " + " Time: " + (currentGlobalTime - prevCurrentGT));
+      //println("After colors Time: " + (currentGlobalTime - (prevCurrentGT + (73.79 * i))));
+    }
+    for (int i = 0; i < imgWidth; i++) {
+      if (currPixel >= imgWidth * imgHeight) break;
+      output.pixels[currPixel] = color(colors[(imgWidth * 2) + i], colors[i], colors[imgWidth + i]);
+      //println("Red: " + red(output.pixels[currPixel]) + " Blue: " + blue(output.pixels[currPixel]) + " Green: " + green(output.pixels[currPixel]));
+      currPixel++;
+    }
+    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
+    float prevTime = currentGlobalTime;
+    float prevSample = currSample;
+    boolean broken = false;
+    boolean lineBreak = false;
+    for (int i = 0; i < 2278; i++) { //Forces getting to the other Sync Freq (if it's there)
+      float newFreq = getAvgFreq(0.01, currSample, currentGlobalTime, true);
+      if (newFreq < 1500) {
+        broken = true;
+        break;
       }
-      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
-       float prevTime = currentGlobalTime;
-       float prevSample = currSample;
-       boolean broken = false;
-       boolean lineBreak = false;
-      for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
-        float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
-        if (newFreq < 1500) {
-          broken = true;
-           break;
-        }
-      }
-      if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) broken = true;
-      if (!broken) {
-        println("NOT BROKEN");
-         currentGlobalTime -= 30;
-         while (times.get(currSample) >= currentGlobalTime) currSample--;
-         for (int i = 0; i < 2278; i++) { //Forces getting past Sync Freq (if it's there)
-         if (currSample >= times.size()) break;
-        float newFreq = getAvgFreq(0.01,currSample, currentGlobalTime, true); 
+    }
+    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) broken = true;
+    if (!broken) {
+      //println("NOT BROKEN");
+      currentGlobalTime -= 30;
+      while (times.get(currSample) >= currentGlobalTime) currSample--;
+      for (int i = 0; i < 4000; i++) { //Forces getting past Sync Freq (if it's there)
+        if (currSample >= times.size()) break;
+        float newFreq = getAvgFreq(0.01, currSample, currentGlobalTime, true);
         if (i > 1000) lineBreak = true;
         if (newFreq < 1500) {
+          //println("FOUND SYNC FREQ)");
           break;
         }
       }
-      }
-      println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev)); 
-      if (lineBreak) currPixel += imgWidth;
-      lines++;
     }
- println(lines);
+    if (currentGlobalTime + (colorTime * 3) + 5 >= (inputFile.duration() * 1000.0)) break;
+    //println("Time: " + currentGlobalTime + " Diff: " + (currentGlobalTime - prev));
+    if (lineBreak) currPixel += imgWidth;
+    lines++;
+  }
+  println(lines);
 }
 
 float getHighestFreq (float[] arr) {
@@ -167,37 +170,37 @@ float getHighestFreq (float[] arr) {
   float highestInd = 0;
   float secondHighest = 0;
   float secondInd = 0;
-  
+
   float highLeftAmp = 0;
   int highLeftInd = 0;
   float highRightAmp = 0;
   int highRightInd = 0;
-  
+
   float secondHighLeftAmp = 0;
   int secondHighLeftInd = 0;
   float secondHighRightAmp = 0;
   int secondHighRightInd = 0;
-  
+
   float interpolatedFreqInd = 0;
   float secondInterFreqInd = 0;
-  
+
   for (int i = 0; i < numBands - 1; i++) {
     //println(arr[i]);
     if (arr[i] > highestAmp) {
       secondHighest = highestAmp;
       secondInd = highestInd;
-      
+
       secondHighLeftInd = (int)max(0, secondInd - 1);
       secondHighLeftAmp = arr[secondHighLeftInd];
-      
+
       secondHighRightInd = (int)min(arr.length - 1, secondInd + 1);
       secondHighRightAmp = arr[secondHighRightInd];
-      
+
       //------------------------//
-      
+
       highestAmp = arr[i];
       highestInd = i;
-      
+
       highLeftInd = max(0, i - 1);
       highLeftAmp = arr[highLeftInd];
 
@@ -205,25 +208,25 @@ float getHighestFreq (float[] arr) {
       highRightAmp = arr[highRightInd];
     }
   }
-  
-  
+
+
   float highestAmpSum = highLeftAmp + highestAmp + highRightAmp;
   if (highestAmpSum == 0) interpolatedFreqInd = 0;
-  
+
   interpolatedFreqInd = ((highRightAmp - highLeftAmp) / highestAmpSum) + highestInd;
-  
+
   //---------------------------------//
-  
+
   float secondHighAmpSum = secondHighLeftAmp + secondHighest + secondHighRightAmp;
   if (secondHighAmpSum == 0) secondInterFreqInd = 0;
-  
+
   secondInterFreqInd = ((secondHighRightAmp - secondHighLeftAmp) / secondHighAmpSum) + secondInd;
-  
+
   int sr = inputFile.sampleRate();
-  
+
   float interpolatedFreq = (interpolatedFreqInd * sr) / (numBands * 2);
   float secondInterFreq = (secondInterFreqInd * sr) / (numBands * 2);
-  
+
   if (interpolatedFreq < 1100 || interpolatedFreq > 2400) return secondInterFreq;
   return interpolatedFreq;
   //float freq = 0;
@@ -248,7 +251,7 @@ void removeLeadingZeros() {
   }
 }
 
-float getAvgFreq(float amountTime, int startSample, float currTime, boolean updateCurrSample) { 
+float getAvgFreq(float amountTime, int startSample, float currTime, boolean updateCurrSample) {
   //AmountTime = Amount of time to average
   //startSample = usually currSample
   //currTime = time to start from (usually times.get(currSample))
@@ -276,12 +279,12 @@ int checkVIS() {
   float startBit = getAvgFreq(30, currSample, currentGlobalTime, false);
   //println(startBit);
   for (int i = 0; i < 8; i++) {
-     float freq = getAvgFreq(30, currSample, currentGlobalTime, true);
-     println("VIS Bit " + i  + " Freq: " + freq);
-     if (freq < 1200 && i != 7) {
-       VIS += Math.pow(2,i);
-       println(Math.pow(2,i));
-     }
+    float freq = getAvgFreq(30, currSample, currentGlobalTime, true);
+    println("VIS Bit " + i  + " Freq: " + freq);
+    if (freq < 1200 && i != 7) {
+      VIS += Math.pow(2, i);
+      println(Math.pow(2, i));
+    }
   }
   return VIS;
 }
@@ -291,8 +294,8 @@ boolean checkHeader() {
   float avgMid = getAvgFreq(10, currSample, currentGlobalTime, true);//Middle region
   //println("SEP");
   float avgH2 = getAvgFreq(300, currSample, currentGlobalTime, true);//Third Peak
-  println(avgH1 + " " + avgMid + " " + avgH2);
-  println(currentGlobalTime);
+  //println(avgH1 + " " + avgMid + " " + avgH2);
+  //println(currentGlobalTime);
   while (1 == 1) { //Get rid of overhang of header on VIS (if it's there)
     float newFreq = getAvgFreq(1, currSample, currentGlobalTime, true);
     if (newFreq < 1400) break;
