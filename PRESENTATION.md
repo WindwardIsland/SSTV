@@ -31,8 +31,10 @@ Listed below are some different modes, each with their own times and codes:
 	- Martin M2 
 	- Scottie M1
 	- P120
+
 3. Sync: The sync is played before every image scanline depending on the mode at 1200Hz. Its purpose is to 
 properly align each image scanline.
+
 4. Porch: The porch allows the reciever to adjust to the increase in frequency from the Sync to the channel 
 scanlines by playing a shorter 1500Hz signal
 
@@ -54,7 +56,6 @@ To write frequency to file:
 	- `sample = amplitude * sin(phase)`
 	- `delta_phase = 2 * PI * freq / sampling_rate` 
 	- `phase += delta_phase`
-
 
 =======
 # SSTV scanlines
