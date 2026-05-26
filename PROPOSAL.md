@@ -8,7 +8,6 @@ Clayton Zhu, William Chen, Matthew Gultom
 
 - Encode an image into an audio file
 - Decode from an audio file into an image
-- Create a spectrogram of an audio file to visualize the encoded image 
 
 # Intended usage:
 
