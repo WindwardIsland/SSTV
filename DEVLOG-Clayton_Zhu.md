@@ -112,3 +112,11 @@ Planning how to get frequencies, readme
 70 min: Researched phase acumulation through forums and wikis, Tried to understand logic, implementing into encoder
 
 20 min: Wrote wrong freq for header, fixed rounding error, encoder now works for all decoders
+
+### 2026-05-25 - debugging
+
+40 min: Attempting to run decoder from William's branch, nullpointerexception, and sound library issues because of OneDrive
+
+80 min: Tried debugging older decoder, identified potential issue of 1024 bands causing 25 pixels to be processed simulatneously, researched zero-padding
+
+40 min: Writing presentation.md, incorporating non-file teachings

@@ -2,7 +2,7 @@
 
 How do you hear an image?
 
-[Play Local SSTV Audio](sketches/decoder/data/input/encoded_audio.wav)
+[Play Local SSTV Audio](../sketches/decoder/data/input/encoded_audio.wav)
 
 SSTV is a method used by radio operators to transmit images over narrow radio bandwidths. It is often used by amatuer
 radio operators and the ISS to transmit images by broadcasting radio waves in tasks such as emergency communications in off-grid areas.  
@@ -31,10 +31,21 @@ Listed below are some different modes, each with their own times and codes:
 	- Martin M2 
 	- Scottie M1
 	- P120
+
 3. Sync: The sync is played before every image scanline depending on the mode at 1200Hz. Its purpose is to 
 properly align each image scanline.
+
 4. Porch: The porch allows the reciever to adjust to the increase in frequency from the Sync to the channel 
 scanlines by playing a shorter 1500Hz signal
+
+![SSTV image scanlines](https://101-things.readthedocs.io/en/latest/_images/martin.png)
+
+5. Channel Scanlines: The scan line takes a frequency and converts it to a color for all pixels in the 
+image row over [1500, 2300] Hz.
+	- The frequency varies on the pixel's color and how long each color channel is scanned depends
+on the mode
+	- For color transmission, it is convention to sequentially list the frequencies sequentially 
+with Martin M1 following GBR
 
 ## Encoder tie-in
 
@@ -46,6 +57,7 @@ To write frequency to file:
 	- `delta_phase = 2 * PI * freq / sampling_rate` 
 	- `phase += delta_phase`
 
+=======
 # SSTV scanlines
 
 The scanline scan
